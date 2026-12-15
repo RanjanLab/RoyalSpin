@@ -1412,7 +1412,7 @@
         5: 2,
         0: 98
       },
-      googleScriptUrl: "https://script.google.com/macros/s/AKfycbyOcIodqqw-gI3eEo-SVs3U64s1C8OJ2RuQM2Jr9gFggwPoq0Xn8M3GRYyQF8JDw__d/exec"
+      googleScriptUrl: "https://script.google.com/macros/s/AKfycbz89y694RCNC2FFq4SK-Bd5kwehfk0Sadh0sFtX_H_3XCjqgYOJ9w-BE7ExdAefWdjY/exec"
     };
 
     // Wheel Segments: ₹500, Try Again, ₹250, ₹5, ₹200, ₹50
@@ -1425,7 +1425,7 @@
       { label: "₹50", value: 50, color: "#d97706", text: "#ffffff" }
     ];
 
-    // State (Supports multiple spin chances from referral or payment)
+    // State (Supports spin chances cleanly without double-counting)
     let spinCount = (() => {
       const storedCount = localStorage.getItem("rs_spin_count");
       if (storedCount !== null) return Math.max(0, parseInt(storedCount, 10) || 0);
@@ -1440,6 +1440,7 @@
     let lastReceiptUpi = "*****@upi";
     let currentRotation = 0;
     let isSpinning = false;
+    let isHandlingPaymentStatus = false;
     let timerInterval = null;
     let pollInterval = null;
     let payoutPollInterval = null;
@@ -1613,21 +1614,32 @@
         const myCode = getOrCreateRefCode();
         if (ref && ref !== myCode && !localStorage.getItem("rs_referred_by")) {
           localStorage.setItem("rs_referred_by", ref);
+          localStorage.setItem("rs_ref_spin_added", "0");
           callSheetApi({
             action: "referral_visit",
             referredBy: ref,
+            myRefCode: myCode,
             deviceId: getOrCreateDeviceId()
           }).catch(() => {});
         }
       } catch (e) {}
     }
 
+    function markReferredUserAddedSpin() {
+      const referredBy = (localStorage.getItem("rs_referred_by") || "").trim();
+      const myCode = getOrCreateRefCode();
+      if (referredBy && referredBy !== myCode) {
+        localStorage.setItem("rs_ref_spin_added", "1");
+      }
+    }
+
     async function notifyReferralSpinCompleted() {
       const referredBy = (localStorage.getItem("rs_referred_by") || "").trim();
       const myCode = getOrCreateRefCode();
+      const addedSpin = localStorage.getItem("rs_ref_spin_added") === "1";
       const alreadyReported = localStorage.getItem("rs_referral_spin_reported") === "1";
 
-      if (!referredBy || referredBy === myCode || alreadyReported) return;
+      if (!referredBy || referredBy === myCode || !addedSpin || alreadyReported) return;
 
       localStorage.setItem("rs_referral_spin_reported", "1");
       const profile = getUserProfile() || { name: "", mobile: "" };
@@ -1636,7 +1648,9 @@
         await callSheetApi({
           action: "referral_spin_completed",
           referredBy: referredBy,
+          myRefCode: myCode,
           deviceId: getOrCreateDeviceId(),
+          spinAddedAndSpun: "1",
           name: profile.name || "",
           mobile: profile.mobile || ""
         });
@@ -1658,17 +1672,24 @@
 
         if (data && data.ok) {
           const totalEarnedFromBackend = Math.max(0, parseInt(data.completedSpins || data.earnedSpins || "0", 10) || 0);
-          const alreadyCredited = Math.max(0, parseInt(localStorage.getItem("rs_credited_referral_spins") || "0", 10) || 0);
+          const alreadyCreditedKey = "rs_credited_referral_spins";
+          const storedCredited = localStorage.getItem(alreadyCreditedKey);
 
+          if (storedCredited === null) {
+            localStorage.setItem(alreadyCreditedKey, String(totalEarnedFromBackend));
+            return;
+          }
+
+          const alreadyCredited = Math.max(0, parseInt(storedCredited, 10) || 0);
           if (totalEarnedFromBackend > alreadyCredited) {
             const newlyEarned = totalEarnedFromBackend - alreadyCredited;
-            localStorage.setItem("rs_credited_referral_spins", String(totalEarnedFromBackend));
+            localStorage.setItem(alreadyCreditedKey, String(totalEarnedFromBackend));
             addSpinChances(newlyEarned, true);
 
             const isProcessingHidden = !document.getElementById("processingScreen").classList.contains("active");
             if (isProcessingHidden) {
               showCustomAlert(
-                `बधाई हो! आपके रेफरल लिंक से जुड़े यूज़र ने स्पिन किया है, जिसके बदले आपको ${newlyEarned} फ्री स्पिन मिल गया है!`,
+                `बधाई हो! आपके रेफरल लिंक से जुड़े यूज़र ने स्पिन ऐड करके व्हील घुमाया है, जिसके बदले आपको ${newlyEarned} स्पिन मिल गया है!`,
                 "success",
                 "रेफरल स्पिन प्राप्त हुआ",
                 triggerSpinChanceHighlightOnce
@@ -1682,7 +1703,7 @@
     function startReferralRewardPolling() {
       checkReferralRewards();
       clearInterval(referralPollInterval);
-      referralPollInterval = setInterval(checkReferralRewards, 6000);
+      referralPollInterval = setInterval(checkReferralRewards, 8000);
     }
 
     // Build Professional Message Paragraph + Separate Link Paragraph
@@ -1725,18 +1746,17 @@
       }
 
       showCustomAlert(
-        "संदेश और रेफरल लिंक अलग-अलग पैराग्राफ में तैयार व कॉपी हो गए हैं! जब कोई यूज़र आपके लिंक से 1 स्पिन चांस लेकर व्हील घुमाएगा, तो आपको 1 स्पिन मिल जाएगा।",
+        "संदेश और रेफरल लिंक अलग-अलग पैराग्राफ में तैयार व कॉपी हो गए हैं! जब दूसरा यूज़र लिंक से स्पिन ऐड करके व्हील घुमाएगा, तभी आपको 1 स्पिन मिलेगा।",
         "info",
         "रेफरल लिंक तैयार है"
       );
     }
 
-    // Build Professional Winning Message Paragraph + Separate Link Paragraph
+    // Compact Winning Receipt Message Paragraph + Separate Link Paragraph
     function buildWinningSharePayload() {
       const refLink = getReferralLink();
       const wonAmt = lastReceiptWinAmount || 5;
-      const messageParagraph =
-        `🏆 बधाई हो! मैंने Royal Spin (Instant UPI Reward Lucky Draw) पर ₹${wonAmt} का इनाम जीता है और यह राशि मेरे यूपीआई (UPI) खाते में सफलतापूर्वक प्राप्त हो चुकी है। आप भी इस अवसर का लाभ उठाने के लिए नीचे दिए गए लिंक से जुड़ें:`;
+      const messageParagraph = `🏆 मैंने Royal Spin पर ₹${wonAmt} जीते और UPI में प्राप्त किए! आप भी स्पिन करें:`;
       const linkParagraph = `🔗 Referral Link:\n${refLink}`;
       return {
         wonAmt,
@@ -1747,7 +1767,7 @@
       };
     }
 
-    // Capture Winning Receipt Card as a crisp PNG Image File using SVG foreignObject + Canvas
+    // Capture Winning Receipt Card as a crisp PNG Image File
     async function captureWinningCardPngFile() {
       const cardEl = document.getElementById("receiptCaptureCard");
       if (!cardEl) return null;
@@ -1769,7 +1789,6 @@
         const ctx = canvas.getContext("2d");
         ctx.scale(scale, scale);
 
-        // Background Gradient Card
         const grad = ctx.createLinearGradient(0, 0, width, height);
         grad.addColorStop(0, "#ffffff");
         grad.addColorStop(1, "#f8fafc");
@@ -1777,14 +1796,12 @@
         roundRectPath(ctx, 0, 0, width, height, 26);
         ctx.fill();
 
-        // Top Emerald Banner Strip
         const topGrad = ctx.createLinearGradient(0, 0, width, 0);
         topGrad.addColorStop(0, "#10b981");
         topGrad.addColorStop(1, "#059669");
         ctx.fillStyle = topGrad;
         ctx.fillRect(0, 0, width, 10);
 
-        // Check Circle
         ctx.beginPath();
         ctx.arc(width / 2, 64, 30, 0, Math.PI * 2);
         ctx.fillStyle = "#10b981";
@@ -1796,7 +1813,6 @@
         ctx.textBaseline = "middle";
         ctx.fillText("✓", width / 2, 65);
 
-        // Badge Pill
         ctx.fillStyle = "#ecfdf5";
         roundRectPath(ctx, width / 2 - 74, 106, 148, 28, 14);
         ctx.fill();
@@ -1808,7 +1824,6 @@
         ctx.font = "bold 12px sans-serif";
         ctx.fillText("● UPI REWARD SENT", width / 2, 120);
 
-        // Heading & Amount
         ctx.fillStyle = "#0f172a";
         ctx.font = "bold 21px sans-serif";
         ctx.fillText("Congratulations!", width / 2, 160);
@@ -1821,7 +1836,6 @@
         ctx.font = "600 12px sans-serif";
         ctx.fillText("Royal Spin — Verified UPI Reward Receipt", width / 2, 240);
 
-        // Details Box
         const boxX = 22;
         const boxY = 262;
         const boxW = width - 44;
@@ -1894,7 +1908,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
-    // Winning Share: Shares Winning Photo + Professional Message Paragraph + Separate Link Paragraph
+    // Winning Share: Shares Winning Photo + Compact Message Paragraph + Separate Link Paragraph
     async function shareWinningWithReferral() {
       const btn = document.getElementById("shareWinBtn");
       const defaultLabel = "Share Winning Photo & Link";
@@ -1944,7 +1958,7 @@
       }
 
       showCustomAlert(
-        "Winning Photo डाउनलोड हो गई है और प्रोफेशनल संदेश + रेफरल लिंक अलग-अलग पैराग्राफ में कॉपी हो गए हैं!",
+        "Winning Photo डाउनलोड हो गई है और संदेश + रेफरल लिंक अलग-अलग पैराग्राफ में कॉपी हो गए हैं!",
         "success",
         "शेयर के लिए तैयार"
       );
@@ -1985,11 +1999,12 @@
 
     function addSpinChances(countToAdd, shouldHighlightOnDashboard = false) {
       const addVal = Math.max(0, parseInt(countToAdd, 10) || 0);
+      if (addVal === 0) return;
       spinCount += addVal;
       localStorage.setItem("rs_spin_count", String(spinCount));
       localStorage.setItem("rs_has_spin", spinCount > 0 ? "1" : "0");
 
-      if (addVal > 0 && shouldHighlightOnDashboard) {
+      if (shouldHighlightOnDashboard) {
         pendingSpinHighlight = true;
         localStorage.setItem("rs_spin_highlight_pending", "1");
       }
@@ -2201,7 +2216,9 @@
           amount: APP_CONFIG.spinCost,
           name: profile.name,
           mobile: profile.mobile,
-          referredBy: localStorage.getItem("rs_referred_by") || ""
+          referredBy: localStorage.getItem("rs_referred_by") || "",
+          myRefCode: getOrCreateRefCode(),
+          deviceId: getOrCreateDeviceId()
         });
 
         if (res && res.duplicate === true) {
@@ -2272,10 +2289,14 @@
 
       clearInterval(pollInterval);
       async function checkNow() {
+        if (isHandlingPaymentStatus) return;
         try {
           const data = await callSheetApi({ action: "status", utr: utr });
-          if (data && data.status && data.status.toLowerCase() === "approved") {
-            approveFromSheet();
+          const st = (data && data.status ? String(data.status).trim().toLowerCase() : "");
+          if (st === "approved") {
+            approveFromSheet(utr);
+          } else if (st === "rejected" || st === "reject") {
+            rejectFromSheet(utr);
           }
         } catch (e) {}
       }
@@ -2283,20 +2304,74 @@
       pollInterval = setInterval(checkNow, 4000);
     }
 
-    function approveFromSheet() {
-      localStorage.removeItem("rs_pending_utr");
-      localStorage.removeItem("rs_pending_end");
+    function getApprovedUtrList() {
+      try {
+        return JSON.parse(localStorage.getItem("rs_approved_utrs") || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function approveFromSheet(utrParam = "") {
+      if (isHandlingPaymentStatus) return;
+      isHandlingPaymentStatus = true;
+
       clearInterval(timerInterval);
       clearInterval(pollInterval);
+      timerInterval = null;
+      pollInterval = null;
+
+      const utrToRecord = String(utrParam || localStorage.getItem("rs_pending_utr") || "").trim();
+      localStorage.removeItem("rs_pending_utr");
+      localStorage.removeItem("rs_pending_end");
 
       document.getElementById("processingScreen").classList.remove("active");
       document.getElementById("paymentPage").classList.remove("active");
+
+      if (utrToRecord) {
+        const approvedList = getApprovedUtrList();
+        if (approvedList.includes(utrToRecord)) {
+          isHandlingPaymentStatus = false;
+          return;
+        }
+        approvedList.push(utrToRecord);
+        localStorage.setItem("rs_approved_utrs", JSON.stringify(approvedList));
+      }
+
+      markReferredUserAddedSpin();
       addSpinChances(1, true);
+      isHandlingPaymentStatus = false;
+
       showCustomAlert(
         "आपका भुगतान स्वीकृत हो गया है! अब आप व्हील स्पिन कर सकते हैं।",
         "success",
         "भुगतान स्वीकृत",
         triggerSpinChanceHighlightOnce
+      );
+    }
+
+    function rejectFromSheet(utrParam = "") {
+      if (isHandlingPaymentStatus) return;
+      isHandlingPaymentStatus = true;
+
+      clearInterval(timerInterval);
+      clearInterval(pollInterval);
+      timerInterval = null;
+      pollInterval = null;
+
+      const rejectedUtr = String(utrParam || localStorage.getItem("rs_pending_utr") || "").trim();
+      localStorage.removeItem("rs_pending_utr");
+      localStorage.removeItem("rs_pending_end");
+
+      document.getElementById("processingScreen").classList.remove("active");
+      document.getElementById("paymentPage").classList.remove("active");
+      isHandlingPaymentStatus = false;
+
+      showCustomAlert(
+        `आपके द्वारा दर्ज किया गया UTR नंबर (${rejectedUtr}) अस्वीकार (Rejected) कर दिया गया है। कृपया सही भुगतान करके नया 12-अंकों का UTR नंबर दर्ज करें।`,
+        "error",
+        "UTR अस्वीकृत (Rejected)",
+        openPaymentPage
       );
     }
 
@@ -2401,7 +2476,9 @@
           name: name,
           mobile: mobile,
           savedUpi: upi,
-          referredBy: localStorage.getItem("rs_referred_by") || ""
+          referredBy: localStorage.getItem("rs_referred_by") || "",
+          myRefCode: getOrCreateRefCode(),
+          deviceId: getOrCreateDeviceId()
         });
       } catch (e) {}
 
@@ -2411,7 +2488,10 @@
           amount: currentWinAmount,
           upi: upi,
           name: name,
-          mobile: mobile
+          mobile: mobile,
+          referredBy: localStorage.getItem("rs_referred_by") || "",
+          myRefCode: getOrCreateRefCode(),
+          deviceId: getOrCreateDeviceId()
         });
       } catch (e) {}
 
