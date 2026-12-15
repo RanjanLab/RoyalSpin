@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>रॉयल स्पिन — तुरंत यूपीआई रिवॉर्ड लकी ड्रॉ</title>
+  <title>Royal Spin — Instant UPI Reward Lucky Draw</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -31,7 +31,7 @@
       flex-direction: column;
     }
 
-    /* Top Header (Left Title + Right Share Button) */
+    /* Top Header (Left Title + Right Spin Chance & Share Button) */
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
@@ -62,6 +62,60 @@
       font-weight: 500;
       color: var(--muted);
       margin-top: 2px;
+    }
+
+    .header-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .spin-chance-badge {
+      background: #eef2ff;
+      color: var(--primary);
+      border: 1px solid #c7d2fe;
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .spin-chance-badge.highlight-once {
+      animation: spinBadgePulseOnce 1.1s ease-out;
+    }
+
+    @keyframes spinBadgePulseOnce {
+      0% {
+        transform: scale(1);
+        background: #eef2ff;
+        color: var(--primary);
+        border-color: #c7d2fe;
+        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55);
+      }
+      35% {
+        transform: scale(1.16);
+        background: #4f46e5;
+        color: #ffffff;
+        border-color: #4338ca;
+        box-shadow: 0 0 0 10px rgba(79, 70, 229, 0);
+      }
+      70% {
+        transform: scale(1.05);
+        background: #eef2ff;
+        color: var(--primary);
+        border-color: #818cf8;
+      }
+      100% {
+        transform: scale(1);
+        background: #eef2ff;
+        color: var(--primary);
+        border-color: #c7d2fe;
+        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
+      }
     }
 
     .btn-header-share {
@@ -173,6 +227,10 @@
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
       transition: transform 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     .btn-spin:active {
@@ -180,8 +238,19 @@
     }
 
     .btn-spin:disabled {
-      opacity: 0.6;
+      opacity: 0.7;
       cursor: not-allowed;
+    }
+
+    /* Inline Button Spinner */
+    .btn-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
     }
 
     /* Comment Card Below Spin Card */
@@ -398,17 +467,12 @@
       margin-bottom: 14px;
     }
 
-    .input-label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-
     .input-group label {
+      display: block;
       font-size: 12px;
       font-weight: 600;
       color: var(--text);
+      margin-bottom: 6px;
     }
 
     .input-group input {
@@ -462,7 +526,7 @@
       border: 1px solid rgba(255, 255, 255, 0.15);
       padding: 16px 28px;
       border-radius: 14px;
-      margin: 18px 0;
+      margin: 18px 0 0;
     }
 
     .timer-digits {
@@ -654,21 +718,183 @@
       border-radius: 14px;
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-reward:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* Professional Custom Alert & Confirm Modal */
+    .alert-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 200;
+    }
+
+    .alert-overlay.active {
+      display: flex;
+    }
+
+    .alert-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 350px;
+      border-radius: 22px;
+      padding: 24px 20px 20px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+      text-align: center;
+      animation: popScale 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popScale {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .alert-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .alert-icon.info {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .alert-icon.success {
+      background: #ecfdf5;
+      color: #059669;
+    }
+
+    .alert-icon.warning {
+      background: #fffbeb;
+      color: #d97706;
+    }
+
+    .alert-icon.error {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .alert-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .alert-message {
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.55;
+      margin-bottom: 20px;
+      white-space: pre-line;
+    }
+
+    .alert-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #4f46e5, #3730a3);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .alert-btn.success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .alert-btn.error {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+    }
+
+    /* हाँ / नहीं Action Buttons for Chance Confirmation Pop-up */
+    .confirm-btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-confirm-no {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-confirm-no:active {
+      background: #e2e8f0;
+    }
+
+    .btn-confirm-yes {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #4f46e5, #3730a3);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-confirm-yes:active {
+      transform: scale(0.98);
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Header (Left Title + Right Share Button) -->
+  <!-- Top Header (Left Title + Right Spin Chance & Share Button) -->
   <header>
     <div class="header-inner">
       <div>
-        <h1 class="brand-title">रॉयल स्पिन</h1>
-        <p class="brand-tagline">तुरंत यूपीआई रिवॉर्ड लकी ड्रॉ</p>
+        <h1 class="brand-title">Royal Spin</h1>
+        <p class="brand-tagline">Instant Reward Lucky Draw</p>
       </div>
-      <button class="btn-header-share" onclick="shareAppFromHeader()">
-        <span>शेयर करें</span>
-      </button>
+      <div class="header-right">
+        <span id="spinChanceBadge" class="spin-chance-badge">Spin: 0</span>
+        <button class="btn-header-share" onclick="shareAppFromHeader()">
+          <span>Share</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -679,32 +905,46 @@
       <div class="wheel-wrapper">
         <div class="pointer"></div>
         <canvas id="wheelCanvas" width="320" height="320"></canvas>
-        <div class="center-hub">स्पिन</div>
+        <div class="center-hub">SPIN</div>
       </div>
 
       <button id="spinBtn" class="btn-spin" onclick="handleSpinClick()">
-        अभी स्पिन करें
+        Spin Now
       </button>
     </div>
 
     <!-- Comment Card: Heading & Existing Comments Always Visible; Input Box Controlled by COMMENTS_ENABLED -->
     <div id="commentCard" class="comment-card">
-      <h2 class="comment-heading">कमेंट</h2>
+      <h2 class="comment-heading">Comments</h2>
       <div id="commentFormBox" class="comment-form-box">
-        <textarea id="commentInput" rows="3" maxlength="250" placeholder="अपनी राय लिखें..."></textarea>
-        <button id="commentSendBtn" class="btn-comment" onclick="submitComment()">भेजें</button>
+        <textarea id="commentInput" rows="3" maxlength="250" placeholder="Write your feedback..."></textarea>
+        <button id="commentSendBtn" class="btn-comment" onclick="submitComment()">Send</button>
       </div>
       <div id="commentList" class="comment-list"></div>
     </div>
   </main>
 
+  <!-- Add Spin Confirmation Pop-up Modal (हाँ / नहीं) -->
+  <div id="addSpinConfirmOverlay" class="alert-overlay" onclick="if(event.target === this) closeAddSpinConfirm()">
+    <div class="alert-box">
+      <div class="alert-icon info">!</div>
+      <h3 class="alert-title">चांस उपलब्ध नहीं है</h3>
+      <p id="addSpinConfirmMessage" class="alert-message">
+        स्पिन व्हील घुमाने के लिए आपके पास अभी चांस नहीं है। क्या आप ₹10 में 1 चांस लेना चाहते हैं?
+      </p>
+      <div class="confirm-btn-row">
+        <button type="button" class="btn-confirm-no" onclick="closeAddSpinConfirm()">नहीं</button>
+        <button type="button" id="addSpinYesBtn" class="btn-confirm-yes" onclick="confirmAddSpinYes()">हाँ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Full-Screen Add Spin Payment Page (Dynamic UPI QR Code from Google Sheet) -->
   <div id="paymentPage" class="fullscreen-page">
     <div class="page-box">
       <button class="page-close" onclick="closePaymentPage()">×</button>
-      <h2 id="paymentPageHeading" style="font-size:20px; font-weight:800;">स्पिन जोड़ें — ₹10</h2>
-      <div id="paymentPriceTag" class="price-tag">₹10</div>
-      <p id="paymentPriceSub" style="font-size:13px; color:#64748b; margin-top:4px;">₹10 भुगतान करने के लिए क्यूआर कोड स्कैन करें या यूपीआई आईडी कॉपी करें</p>
+      <div id="paymentPriceTag" class="price-tag" style="margin-top:0;">₹10</div>
+      <p id="paymentPriceSub" style="font-size:13px; color:#64748b; margin-top:4px;">₹10 का भुगतान करने के लिए क्यूआर कोड स्कैन करें या यूपीआई आईडी कॉपी करें</p>
 
       <div class="qr-box">
         <canvas id="upiQrCanvas" width="220" height="220"></canvas>
@@ -712,49 +952,47 @@
 
       <div class="upi-row">
         <span id="upiIdDisplay">merchant@upi</span>
-        <button class="btn-copy" onclick="copyUpi()">यूपीआई कॉपी करें</button>
+        <button class="btn-copy" onclick="copyUpi()">Copy UPI</button>
       </div>
 
       <div class="input-group">
-        <label for="utrInput">12 अंकों का यूटीआर (UTR) नंबर दर्ज करें</label>
-        <input type="text" id="utrInput" maxlength="12" placeholder="उदा. 435012345678" inputmode="numeric" />
+        <label for="utrInput">Enter 12-Digit UTR Number</label>
+        <input type="text" id="utrInput" maxlength="12" placeholder="e.g. 435012345678" inputmode="numeric" />
       </div>
 
       <button id="utrSubmitBtn" class="btn-spin" onclick="submitUtr()">
-        यूटीआर सबमिट करें
+        Submit UTR
       </button>
     </div>
   </div>
 
-  <!-- Full-Screen Payment Processing Page (Live Syncs with Google Sheet) -->
+  <!-- Full-Screen Payment Processing Page -->
   <div id="processingScreen" class="fullscreen-process">
     <div class="spinner"></div>
-    <span class="utr-badge">यूटीआर: <span id="activeUtrText">---</span></span>
-    <h2 style="font-size:24px; font-weight:800;">भुगतान सत्यापन प्रक्रिया जारी है</h2>
-    <p id="processingDescText" style="max-width:420px; color:#94a3b8; font-size:14px; margin-top:8px;">
-      आपके ₹10 भुगतान की जांच गूगल शीट से की जा रही है। स्वीकृत होते ही यह स्क्रीन बंद हो जाएगी और व्हील पर <strong>1 स्पिन</strong> जुड़ जाएगा।
+    <span class="utr-badge">UTR: <span id="activeUtrText">---</span></span>
+    <h2 style="font-size:24px; font-weight:800;">Payment Verification</h2>
+    <p id="processingDescText" style="max-width:420px; color:#94a3b8; font-size:14px; margin-top:8px; line-height:1.6;">
+      आपके ₹10 भुगतान का सत्यापन किया जा रहा है। कृपया प्रतीक्षा करें—सत्यापन पूरा होते ही यह स्क्रीन स्वतः बंद हो जाएगी और आपके खाते में <strong>1 स्पिन</strong> जुड़ जाएगा।
     </p>
 
     <div class="timer-box">
       <div style="font-size:11px; letter-spacing:0.5px; color:#94a3b8; margin-bottom:4px;">
-        सत्यापन शेष समय
+        VERIFICATION TIME LEFT
       </div>
       <div id="countdownTimer" class="timer-digits">12:00:00</div>
     </div>
-
-    <p style="font-size:12px; color:#64748b;">पेज बंद या रिफ्रेश करने पर भी आपका टाइमर सुरक्षित रहेगा।</p>
   </div>
 
   <!-- Result Popup (Shows "Get Reward" when user wins, "Continue" when Try Again) -->
   <div id="resultModal" class="overlay">
     <div class="modal">
-      <h3 id="resultTitle" style="font-size:20px; font-weight:800;">अगली बार बेहतर प्रयास करें!</h3>
-      <div id="resultAmount" class="result-amount">फिर प्रयास करें</div>
+      <h3 id="resultTitle" style="font-size:20px; font-weight:800;">Better Luck Next Time!</h3>
+      <div id="resultAmount" class="result-amount">Try Again</div>
       <p id="resultSub" style="font-size:14px; color:#64748b; margin-bottom:18px;">
         अपनी किस्मत आज़माने के लिए फिर से स्पिन करें!
       </p>
       <button id="resultActionBtn" class="btn-spin" onclick="closeResultModal()">
-        जारी रखें
+        Continue
       </button>
     </div>
   </div>
@@ -762,29 +1000,29 @@
   <!-- Reward Claim Page: Name + Mobile Number + UPI ID -->
   <div id="rewardClaimPage" class="fullscreen-page">
     <div class="page-box">
-      <h2 style="font-size:20px; font-weight:800;">अपना इनाम प्राप्त करें</h2>
+      <h2 style="font-size:20px; font-weight:800;">Claim Your Reward</h2>
       <div id="claimAmountTag" class="price-tag" style="color:#059669;">₹5</div>
       <p style="font-size:13px; color:#64748b; margin:6px 0 18px;">
-        अपना नाम, मोबाइल नंबर और यूपीआई आईडी दर्ज करें
+        अपना पूरा नाम, मोबाइल नंबर और यूपीआई आईडी दर्ज करें
       </p>
 
       <div class="input-group">
-        <label for="winnerNameInput">पूरा नाम</label>
-        <input type="text" id="winnerNameInput" maxlength="50" placeholder="अपना नाम लिखें" />
+        <label for="winnerNameInput">Full Name</label>
+        <input type="text" id="winnerNameInput" maxlength="50" placeholder="Enter your full name" />
       </div>
 
       <div class="input-group">
-        <label for="winnerMobileInput">मोबाइल नंबर</label>
-        <input type="tel" id="winnerMobileInput" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" inputmode="numeric" />
+        <label for="winnerMobileInput">Mobile Number</label>
+        <input type="tel" id="winnerMobileInput" maxlength="10" placeholder="10-digit mobile number" inputmode="numeric" />
       </div>
 
       <div class="input-group" style="margin-bottom:18px;">
-        <label for="winnerUpiInput">आपकी यूपीआई आईडी</label>
-        <input type="text" id="winnerUpiInput" maxlength="60" placeholder="उदा. yourname@okicici" />
+        <label for="winnerUpiInput">Your UPI ID</label>
+        <input type="text" id="winnerUpiInput" maxlength="60" placeholder="e.g. yourname@okicici" />
       </div>
 
       <button id="rewardClaimSubmitBtn" class="btn-reward" onclick="submitRewardClaim()">
-        सबमिट करें और इनाम पाएं
+        Submit & Claim Reward
       </button>
     </div>
   </div>
@@ -793,9 +1031,9 @@
   <div id="payoutProcessScreen" class="fullscreen-process">
     <div class="spinner" style="border-top-color:#10b981;"></div>
     <span class="utr-badge" style="background:rgba(16,185,129,0.18); color:#6ee7b7;">
-      इनाम राशि: <span id="payoutAmountBadge">₹5</span>
+      Reward Amount: <span id="payoutAmountBadge">₹5</span>
     </span>
-    <h2 style="font-size:24px; font-weight:800;">इनाम भुगतान प्रक्रिया जारी है</h2>
+    <h2 style="font-size:24px; font-weight:800;">Reward Payout Processing</h2>
     <p style="max-width:420px; color:#94a3b8; font-size:14px; margin-top:8px;">
       आपकी जीती हुई राशि <strong id="payoutUpiPreview" style="color:#ffffff;">---</strong> पर भेजी जा रही है। कृपया भुगतान पूरा होने तक प्रतीक्षा करें।
     </p>
@@ -805,42 +1043,125 @@
   <div id="rewardSuccessScreen" class="fullscreen-receipt">
     <div class="receipt-card">
       <div class="receipt-check">✓</div>
-      <div class="receipt-badge">● यूपीआई इनाम भेजा गया</div>
-      <h2 style="font-size:20px; font-weight:800; color:#0f172a;">बधाई हो!</h2>
+      <div class="receipt-badge">● UPI REWARD SENT</div>
+      <h2 style="font-size:20px; font-weight:800; color:#0f172a;">Congratulations!</h2>
       <div id="receiptWinAmount" class="receipt-amount">₹5</div>
       <p style="font-size:12px; color:#64748b;">आपकी इनाम राशि आपके यूपीआई खाते में सफलतापूर्वक भेज दी गई है</p>
 
       <div class="receipt-details">
         <div class="receipt-row">
-          <span class="receipt-label">विजेता का नाम</span>
+          <span class="receipt-label">Winner Name</span>
           <span id="receiptName" class="receipt-value">---</span>
         </div>
         <div class="receipt-row">
-          <span class="receipt-label">मोबाइल नंबर</span>
+          <span class="receipt-label">Mobile Number</span>
           <span id="receiptMobile" class="receipt-value">*****00000</span>
         </div>
         <div class="receipt-row">
-          <span class="receipt-label">यूपीआई आईडी</span>
+          <span class="receipt-label">UPI ID</span>
           <span id="receiptUpi" class="receipt-value">*****@upi</span>
         </div>
         <div class="receipt-row">
-          <span class="receipt-label">स्थिति</span>
-          <span class="receipt-value" style="color:#059669;">भुगतान सफल</span>
+          <span class="receipt-label">Status</span>
+          <span class="receipt-value" style="color:#059669;">Paid</span>
         </div>
       </div>
 
       <div class="receipt-actions">
         <button class="btn-share-win" onclick="shareWinningWithReferral()">
-          जीत की लिंक शेयर करें
+          Share Winning Link
         </button>
         <button class="btn-spin" onclick="backToDashboard()">
-          डैशबोर्ड पर वापस जाएं
+          Back to Dashboard
         </button>
       </div>
     </div>
   </div>
 
+  <!-- Professional Custom Alert Modal -->
+  <div id="customAlertOverlay" class="alert-overlay" onclick="if(event.target === this) closeCustomAlert()">
+    <div class="alert-box">
+      <div id="customAlertIcon" class="alert-icon info">!</div>
+      <h3 id="customAlertTitle" class="alert-title">सूचना</h3>
+      <p id="customAlertMessage" class="alert-message"></p>
+      <button id="customAlertBtn" class="alert-btn" onclick="closeCustomAlert()">ठीक है</button>
+    </div>
+  </div>
+
   <script>
+    // ==========================================
+    // ADD SPIN CONFIRMATION POP-UP (हाँ / नहीं)
+    // ==========================================
+    function openAddSpinConfirm() {
+      const msgEl = document.getElementById("addSpinConfirmMessage");
+      msgEl.textContent = `स्पिन व्हील घुमाने के लिए आपके पास अभी चांस नहीं है। क्या आप ₹${APP_CONFIG.spinCost} में 1 चांस लेना चाहते हैं?`;
+      document.getElementById("addSpinConfirmOverlay").classList.add("active");
+      setTimeout(() => {
+        const yesBtn = document.getElementById("addSpinYesBtn");
+        if (yesBtn) yesBtn.focus();
+      }, 50);
+    }
+
+    function closeAddSpinConfirm() {
+      document.getElementById("addSpinConfirmOverlay").classList.remove("active");
+    }
+
+    function confirmAddSpinYes() {
+      closeAddSpinConfirm();
+      openPaymentPage();
+    }
+
+    // ==========================================
+    // BUTTON LOADING SPINNER HELPERS
+    // ==========================================
+    function setButtonLoading(btn, isLoading, loadingText, defaultText) {
+      if (!btn) return;
+      btn.disabled = Boolean(isLoading);
+      if (isLoading) {
+        btn.innerHTML = `<span class="btn-spinner"></span><span>${escapeHtml(loadingText)}</span>`;
+      } else {
+        btn.textContent = defaultText;
+      }
+    }
+
+    // ==========================================
+    // PROFESSIONAL CUSTOM ALERT POP-UP SYSTEM
+    // ==========================================
+    function showCustomAlert(message, type = "info", title = "", onCloseCallback = null) {
+      const overlay = document.getElementById("customAlertOverlay");
+      const iconEl = document.getElementById("customAlertIcon");
+      const titleEl = document.getElementById("customAlertTitle");
+      const msgEl = document.getElementById("customAlertMessage");
+      const btnEl = document.getElementById("customAlertBtn");
+
+      const configMap = {
+        success: { icon: "✓", defaultTitle: "सफलता", btnClass: "alert-btn success" },
+        error: { icon: "✕", defaultTitle: "त्रुटि", btnClass: "alert-btn error" },
+        warning: { icon: "!", defaultTitle: "ध्यान दें", btnClass: "alert-btn" },
+        info: { icon: "i", defaultTitle: "सूचना", btnClass: "alert-btn" }
+      };
+
+      const cfg = configMap[type] || configMap.info;
+      iconEl.className = "alert-icon " + type;
+      iconEl.textContent = cfg.icon;
+      titleEl.textContent = title || cfg.defaultTitle;
+      msgEl.textContent = message;
+      btnEl.className = cfg.btnClass;
+      overlay._onClose = typeof onCloseCallback === "function" ? onCloseCallback : null;
+
+      overlay.classList.add("active");
+    }
+
+    function closeCustomAlert() {
+      const overlay = document.getElementById("customAlertOverlay");
+      overlay.classList.remove("active");
+      const cb = overlay._onClose;
+      overlay._onClose = null;
+      if (typeof cb === "function") {
+        cb();
+      }
+    }
+
     // ==========================================
     // 100% OFFLINE & REAL-TIME QR CODE GENERATOR (ISO/IEC 18004)
     // ==========================================
@@ -876,7 +1197,6 @@
         return poly;
       }
 
-      // Version 1..6 (Level M) capacity & EC specs
       const VERSIONS = [
         null,
         { size: 21, total: 26, data: 16, ec: 10, blocks: 1 },
@@ -899,7 +1219,7 @@
 
         const bits = [];
         const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
-        pushBits(0b0100, 4); // Byte mode
+        pushBits(0b0100, 4);
         pushBits(payload.length, 8);
         payload.forEach(b => pushBits(b, 8));
         pushBits(0, Math.min(4, spec.data * 8 - bits.length));
@@ -915,7 +1235,6 @@
         let pIdx = 0;
         while (codewords.length < spec.data) codewords.push(pads[pIdx++ % 2]);
 
-        // Split into blocks & compute Reed-Solomon EC
         const blockLen = Math.floor(spec.data / spec.blocks);
         const extraBlocks = spec.data % spec.blocks;
         const gen = rsGenPoly(spec.ec);
@@ -968,7 +1287,6 @@
         placeFinder(0, size - 7);
         placeFinder(size - 7, 0);
 
-        // Alignment patterns
         const centers = ALIGN[ver];
         for (const r of centers) {
           for (const c of centers) {
@@ -979,13 +1297,11 @@
           }
         }
 
-        // Timing patterns
         for (let i = 8; i < size - 8; i++) {
           if (!fixed[6][i]) setMod(6, i, i % 2 === 0);
           if (!fixed[i][6]) setMod(i, 6, i % 2 === 0);
         }
 
-        // Reserve format info + dark module
         for (let i = 0; i < 9; i++) {
           if (i !== 6) { setMod(8, i, 0); setMod(i, 8, 0); }
         }
@@ -995,7 +1311,6 @@
         }
         setMod(size - 8, 8, 1);
 
-        // Place data bits (mask 0: (r + c) % 2 === 0)
         const bitStream = [];
         finalBytes.forEach(byte => { for (let i = 7; i >= 0; i--) bitStream.push((byte >> i) & 1); });
         let bitIdx = 0, dir = -1, col = size - 1;
@@ -1015,7 +1330,6 @@
           col -= 2;
         }
 
-        // Format bits for Error Correction Level M (00) + Mask 0 (000) => 101010000010010
         const fmt = [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0];
         const coords1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
         const coords2 = [
@@ -1061,7 +1375,7 @@
     })();
 
     // ==========================================
-    // कॉन्फ़िगरेशन (गूगल शीट वेब ऐप यूआरएल)
+    // APP CONFIGURATION (Google Sheet Web App URL)
     // ==========================================
     const APP_CONFIG = {
       upiId: "merchant@upi",
@@ -1079,18 +1393,19 @@
       googleScriptUrl: "https://script.google.com/macros/s/AKfycbyOcIodqqw-gI3eEo-SVs3U64s1C8OJ2RuQM2Jr9gFggwPoq0Xn8M3GRYyQF8JDw__d/exec"
     };
 
-    // व्हील के हिस्से: ₹500, ₹250, ₹200, ₹50, ₹5, फिर प्रयास करें
+    // Wheel Segments: ₹500, Try Again, ₹250, ₹5, ₹200, ₹50
     const SEGMENTS = [
       { label: "₹500", value: 500, color: "#4f46e5", text: "#ffffff" },
-      { label: "फिर प्रयास करें", value: 0, color: "#1e293b", text: "#ffffff" },
+      { label: "Try Again", value: 0, color: "#1e293b", text: "#ffffff" },
       { label: "₹250", value: 250, color: "#0284c7", text: "#ffffff" },
       { label: "₹5", value: 5, color: "#10b981", text: "#ffffff" },
       { label: "₹200", value: 200, color: "#7c3aed", text: "#ffffff" },
       { label: "₹50", value: 50, color: "#d97706", text: "#ffffff" }
     ];
 
-    // स्टेट
+    // State
     let hasApprovedSpin = localStorage.getItem("rs_has_spin") === "1";
+    let pendingSpinHighlight = localStorage.getItem("rs_spin_highlight_pending") === "1";
     let isWinnerUnlockedComment = localStorage.getItem("rs_winner_comment_unlocked") === "1";
     let currentWinAmount = 0;
     let lastReceiptWinAmount = 5;
@@ -1100,7 +1415,8 @@
     let pollInterval = null;
     let payoutPollInterval = null;
 
-    // प्रारंभिक सेटअप
+    // Initial Setup
+    updateSpinChanceBadge();
     applyConfigToUI();
     applyCommentBoxVisibility();
     captureReferralParam();
@@ -1110,14 +1426,36 @@
     renderComments();
     syncFromGoogleSheet();
 
-    // जीते हुए यूज़र के लिए 'डैशबोर्ड पर वापस जाएं' के बाद ही कमेंट लिखने का बॉक्स खुला रहेगा
+    if (hasApprovedSpin && pendingSpinHighlight && !document.getElementById("processingScreen").classList.contains("active")) {
+      triggerSpinChanceHighlightOnce();
+    }
+
+    function updateSpinChanceBadge() {
+      const badge = document.getElementById("spinChanceBadge");
+      if (!badge) return;
+      const count = hasApprovedSpin ? 1 : 0;
+      badge.textContent = `Spin: ${count}`;
+    }
+
+    function triggerSpinChanceHighlightOnce() {
+      const badge = document.getElementById("spinChanceBadge");
+      if (!badge) return;
+      pendingSpinHighlight = false;
+      localStorage.removeItem("rs_spin_highlight_pending");
+      badge.classList.remove("highlight-once");
+      void badge.offsetWidth;
+      badge.classList.add("highlight-once");
+      setTimeout(() => {
+        badge.classList.remove("highlight-once");
+      }, 1200);
+    }
+
     function setWinnerCommentUnlocked(unlocked) {
       isWinnerUnlockedComment = Boolean(unlocked);
       localStorage.setItem("rs_winner_comment_unlocked", isWinnerUnlockedComment ? "1" : "0");
       applyCommentBoxVisibility();
     }
 
-    // Comment section OFF होने पर भी हेडिंग और पहले के कमेंट दिखेंगे; केवल लिखने का बॉक्स बंद रहेगा
     function applyCommentBoxVisibility() {
       const formBox = document.getElementById("commentFormBox");
       if (APP_CONFIG.commentsEnabled && isWinnerUnlockedComment) {
@@ -1127,7 +1465,6 @@
       }
     }
 
-    // 100% CORS-Free Google Sheet API Call
     async function callSheetApi(paramsObj) {
       if (!APP_CONFIG.googleScriptUrl || !APP_CONFIG.googleScriptUrl.startsWith("https://")) {
         return null;
@@ -1141,7 +1478,6 @@
       return await res.json();
     }
 
-    // Google Sheet की UPI ID और Spin Cost से Live Scannable UPI QR Code बनाएं
     function renderSheetUpiQr() {
       const qrCanvas = document.getElementById("upiQrCanvas");
       if (!qrCanvas) return;
@@ -1153,10 +1489,9 @@
 
     function applyConfigToUI() {
       document.getElementById("upiIdDisplay").textContent = APP_CONFIG.upiId;
-      document.getElementById("paymentPageHeading").textContent = `स्पिन जोड़ें — ₹${APP_CONFIG.spinCost}`;
       document.getElementById("paymentPriceTag").textContent = `₹${APP_CONFIG.spinCost}`;
-      document.getElementById("paymentPriceSub").textContent = `₹${APP_CONFIG.spinCost} भुगतान करने के लिए क्यूआर कोड स्कैन करें या यूपीआई आईडी कॉपी करें`;
-      document.getElementById("processingDescText").innerHTML = `आपके ₹${APP_CONFIG.spinCost} भुगतान की जांच गूगल शीट से की जा रही है। स्वीकृत होते ही यह स्क्रीन बंद हो जाएगी और व्हील पर <strong>1 स्पिन</strong> जुड़ जाएगा।`;
+      document.getElementById("paymentPriceSub").textContent = `₹${APP_CONFIG.spinCost} का भुगतान करने के लिए क्यूआर कोड स्कैन करें या यूपीआई आईडी कॉपी करें`;
+      document.getElementById("processingDescText").innerHTML = `आपके ₹${APP_CONFIG.spinCost} भुगतान का सत्यापन किया जा रहा है। कृपया प्रतीक्षा करें—सत्यापन पूरा होते ही यह स्क्रीन स्वतः बंद हो जाएगी और आपके खाते में <strong>1 स्पिन</strong> जुड़ जाएगा।`;
       applyCommentBoxVisibility();
       renderSheetUpiQr();
     }
@@ -1240,16 +1575,18 @@
       } catch (e) {}
     }
 
+    // Fixed: Single Referral Link in Share (No Duplicate URL)
     async function shareAppFromHeader() {
       const refLink = getReferralLink();
-      const shareText = `🎉 रॉयल स्पिन पर रोज़ाना स्पिन करें और तुरंत यूपीआई (UPI) कैश रिवॉर्ड जीतें! अभी मेरे लिंक से जुड़ें और अपनी किस्मत आज़माएं:\n${refLink}`;
+      const shareTextOnly = "🎉 रॉयल स्पिन पर रोज़ाना स्पिन करें और तुरंत यूपीआई (UPI) कैश रिवॉर्ड जीतें! अभी मेरे लिंक से जुड़ें और अपनी किस्मत आज़माएं:";
+      const copyPayload = `${shareTextOnly}\n${refLink}`;
 
       let shared = false;
       if (navigator.share) {
         try {
           await navigator.share({
-            title: "रॉयल स्पिन — तुरंत यूपीआई रिवॉर्ड लकी ड्रॉ",
-            text: shareText,
+            title: "Royal Spin — Instant UPI Reward Lucky Draw",
+            text: shareTextOnly,
             url: refLink
           });
           shared = true;
@@ -1262,31 +1599,43 @@
 
       if (!shared) {
         try {
-          await navigator.clipboard.writeText(shareText);
+          await navigator.clipboard.writeText(copyPayload);
         } catch (e) {}
       }
 
       const alreadyClaimedFreeShare = localStorage.getItem("rs_share_free_claimed") === "1";
       if (!alreadyClaimedFreeShare) {
         localStorage.setItem("rs_share_free_claimed", "1");
-        setSpinAvailability(true);
-        alert("बधाई हो! शेयर करने के लिए आपको 1 स्पिन बिल्कुल फ्री मिल गया है। अब 'अभी स्पिन करें' दबाएं!");
+        setSpinAvailability(true, true);
+        showCustomAlert(
+          "बधाई हो! शेयर करने के लिए आपको 1 स्पिन बिल्कुल फ्री मिल गया है। अब 'Spin Now' बटन दबाएं!",
+          "success",
+          "फ्री स्पिन प्राप्त हुआ",
+          triggerSpinChanceHighlightOnce
+        );
       } else {
-        setSpinAvailability(true);
-        alert("लिंक कॉपी और शेयर हो गया है! आपको 1 स्पिन मिल गया है।");
+        setSpinAvailability(true, true);
+        showCustomAlert(
+          "आपका रेफरल लिंक शेयर और कॉपी हो गया है! आपको 1 स्पिन मिल गया है।",
+          "success",
+          "लिंक शेयर हो गया",
+          triggerSpinChanceHighlightOnce
+        );
       }
     }
 
+    // Fixed: Single Referral Link on Winning Share (No Duplicate URL)
     async function shareWinningWithReferral() {
       const refLink = getReferralLink();
       const wonAmt = lastReceiptWinAmount || 5;
-      const winMessage = `🏆 मैंने अभी-अभी रॉयल स्पिन (RoyalSpin) पर ₹${wonAmt} का इनाम जीता है और राशि सीधे मेरे यूपीआई (UPI) खाते में आ गई है! 💸✨\n\nआप भी नीचे दिए गए मेरे रेफरल लिंक से अभी स्पिन करें और शानदार इनाम जीतें:\n${refLink}`;
+      const winTextOnly = `🏆 मैंने अभी-अभी रॉयल स्पिन (RoyalSpin) पर ₹${wonAmt} का इनाम जीता है और राशि सीधे मेरे यूपीआई (UPI) खाते में आ गई है! 💸✨\n\nआप भी नीचे दिए गए मेरे रेफरल लिंक से अभी स्पिन करें और शानदार इनाम जीतें:`;
+      const copyPayload = `${winTextOnly}\n${refLink}`;
 
       if (navigator.share) {
         try {
           await navigator.share({
-            title: `मैंने रॉयल स्पिन पर ₹${wonAmt} जीते!`,
-            text: winMessage,
+            title: `I won ₹${wonAmt} on Royal Spin!`,
+            text: winTextOnly,
             url: refLink
           });
           return;
@@ -1298,10 +1647,14 @@
       }
 
       try {
-        await navigator.clipboard.writeText(winMessage);
-        alert("जीत का संदेश और रेफरल लिंक कॉपी हो गया है! अब आप इसे कहीं भी पेस्ट करके शेयर कर सकते हैं।");
+        await navigator.clipboard.writeText(copyPayload);
+        showCustomAlert(
+          "जीत का संदेश और रेफरल लिंक कॉपी हो गया है! अब आप इसे कहीं भी पेस्ट करके शेयर कर सकते हैं।",
+          "success",
+          "रेफरल लिंक कॉपी हो गया"
+        );
       } catch (e) {
-        alert(winMessage);
+        showCustomAlert(copyPayload, "info", "शेयर संदेश");
       }
     }
 
@@ -1338,9 +1691,17 @@
       });
     }
 
-    function setSpinAvailability(available) {
+    function setSpinAvailability(available, shouldHighlightOnDashboard = false) {
       hasApprovedSpin = available;
       localStorage.setItem("rs_has_spin", available ? "1" : "0");
+      if (available && shouldHighlightOnDashboard) {
+        pendingSpinHighlight = true;
+        localStorage.setItem("rs_spin_highlight_pending", "1");
+      } else if (!available) {
+        pendingSpinHighlight = false;
+        localStorage.removeItem("rs_spin_highlight_pending");
+      }
+      updateSpinChanceBadge();
     }
 
     function getUserProfile() {
@@ -1400,12 +1761,11 @@
       return "*****" + clean.slice(-5);
     }
 
-    // स्पिन बटन क्लिक
     function handleSpinClick() {
       if (isSpinning) return;
 
       if (!hasApprovedSpin) {
-        openPaymentPage();
+        openAddSpinConfirm();
         return;
       }
 
@@ -1441,7 +1801,6 @@
       }, 4600);
     }
 
-    // कमेंट सबमिट
     async function submitComment() {
       if (!APP_CONFIG.commentsEnabled || !isWinnerUnlockedComment) return;
       const input = document.getElementById("commentInput");
@@ -1449,7 +1808,7 @@
       const text = input.value.trim();
 
       if (!text) {
-        alert("कृपया पहले अपनी राय लिखें।");
+        showCustomAlert("कृपया पहले अपनी राय लिखें।", "warning", "कमेंट खाली है");
         return;
       }
 
@@ -1457,7 +1816,7 @@
       const userName = (profile.name || "").trim();
 
       btn.disabled = true;
-      btn.textContent = "भेजा जा रहा है...";
+      btn.textContent = "Sending...";
 
       try {
         const res = await callSheetApi({
@@ -1472,7 +1831,7 @@
           localStorage.setItem("rs_comments_enabled", "0");
           applyCommentBoxVisibility();
           btn.disabled = false;
-          btn.textContent = "भेजें";
+          btn.textContent = "Send";
           return;
         }
 
@@ -1488,6 +1847,7 @@
 
         input.value = "";
         await syncFromGoogleSheet();
+        showCustomAlert("आपकी राय सफलतापूर्वक सबमिट हो गई है!", "success", "धन्यवाद");
       } catch (e) {
         if (userName) {
           const comments = getComments();
@@ -1499,7 +1859,7 @@
       }
 
       btn.disabled = false;
-      btn.textContent = "भेजें";
+      btn.textContent = "Send";
     }
 
     async function openPaymentPage() {
@@ -1514,20 +1874,18 @@
 
     function copyUpi() {
       navigator.clipboard.writeText(APP_CONFIG.upiId);
-      alert("यूपीआई आईडी कॉपी हो गई है: " + APP_CONFIG.upiId);
+      showCustomAlert("यूपीआई आईडी कॉपी हो गई है: " + APP_CONFIG.upiId, "success", "कॉपी हो गया");
     }
 
-    // UTR सबमिट (सीधे Google Sheet में सबमिट करते समय शीट से चेक होकर असली Duplicate / Pending होने पर ही Alert देगा)
     async function submitUtr() {
       const utr = document.getElementById("utrInput").value.trim();
       if (!/^\d{12}$/.test(utr)) {
-        alert("कृपया 12 अंकों का सही यूटीआर (UTR) नंबर दर्ज करें।");
+        showCustomAlert("कृपया 12 अंकों का सही यूटीआर (UTR) नंबर दर्ज करें।", "error", "अमान्य UTR नंबर");
         return;
       }
 
       const btn = document.getElementById("utrSubmitBtn");
-      btn.disabled = true;
-      btn.textContent = "जांच हो रही है...";
+      setButtonLoading(btn, true, "Verifying...", "Submit UTR");
 
       const profile = getUserProfile() || { name: "", mobile: "" };
 
@@ -1541,16 +1899,22 @@
         });
 
         if (res && res.duplicate === true) {
-          btn.disabled = false;
-          btn.textContent = "यूटीआर सबमिट करें";
-          alert(res.message || "यह UTR नंबर पहले ही उपयोग किया जा चुका है (Duplicate)! कृपया नया UTR दर्ज करें।");
+          setButtonLoading(btn, false, "Verifying...", "Submit UTR");
+          showCustomAlert(
+            res.message || "यह UTR नंबर पहले ही उपयोग किया जा चुका है! कृपया नया UTR नंबर दर्ज करें।",
+            "error",
+            "डुप्लीकेट UTR नंबर"
+          );
           return;
         }
 
         if (res && res.pending === true) {
-          btn.disabled = false;
-          btn.textContent = "यूटीआर सबमिट करें";
-          alert(res.message || "यह UTR नंबर पहले से Pending (सत्यापन प्रक्रिया में) है! कृपया प्रतीक्षा करें।");
+          setButtonLoading(btn, false, "Verifying...", "Submit UTR");
+          showCustomAlert(
+            res.message || "यह UTR नंबर पहले से सत्यापन प्रक्रिया (Pending) में है! कृपया प्रतीक्षा करें।",
+            "warning",
+            "सत्यापन जारी है"
+          );
           return;
         }
 
@@ -1558,15 +1922,17 @@
         localStorage.setItem("rs_pending_utr", utr);
         localStorage.setItem("rs_pending_end", endTime.toString());
 
-        btn.disabled = false;
-        btn.textContent = "यूटीआर सबमिट करें";
+        setButtonLoading(btn, false, "Verifying...", "Submit UTR");
         document.getElementById("utrInput").value = "";
         closePaymentPage();
         startProcessingScreen(utr, endTime);
       } catch (e) {
-        btn.disabled = false;
-        btn.textContent = "यूटीआर सबमिट करें";
-        alert("गूगल शीट से संपर्क नहीं हो पाया। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।");
+        setButtonLoading(btn, false, "Verifying...", "Submit UTR");
+        showCustomAlert(
+          "गूगल शीट से संपर्क नहीं हो पाया। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।",
+          "error",
+          "नेटवर्क त्रुटि"
+        );
       }
     }
 
@@ -1619,7 +1985,13 @@
 
       document.getElementById("processingScreen").classList.remove("active");
       document.getElementById("paymentPage").classList.remove("active");
-      setSpinAvailability(true);
+      setSpinAvailability(true, true);
+      showCustomAlert(
+        "आपका भुगतान स्वीकृत हो गया है! अब आप व्हील स्पिन कर सकते हैं।",
+        "success",
+        "भुगतान स्वीकृत",
+        triggerSpinChanceHighlightOnce
+      );
     }
 
     function onGetRewardClicked() {
@@ -1628,13 +2000,13 @@
     }
 
     function showWinResult(amount) {
-      document.getElementById("resultTitle").textContent = "बधाई हो! आप जीत गए!";
+      document.getElementById("resultTitle").textContent = "Congratulations! You Won!";
       document.getElementById("resultAmount").textContent = `₹${amount}`;
       document.getElementById("resultAmount").style.color = "#059669";
-      document.getElementById("resultSub").textContent = `अपनी यूपीआई आईडी पर ₹${amount} प्राप्त करने के लिए 'इनाम पाएं' पर क्लिक करें।`;
+      document.getElementById("resultSub").textContent = `अपनी यूपीआई आईडी पर ₹${amount} प्राप्त करने के लिए 'Get Reward' पर क्लिक करें।`;
 
       const btn = document.getElementById("resultActionBtn");
-      btn.textContent = "इनाम पाएं";
+      btn.textContent = "Get Reward";
       btn.className = "btn-reward";
       btn.onclick = onGetRewardClicked;
 
@@ -1642,13 +2014,13 @@
     }
 
     function showLoseResult() {
-      document.getElementById("resultTitle").textContent = "अगली बार बेहतर प्रयास करें!";
-      document.getElementById("resultAmount").textContent = "फिर प्रयास करें";
+      document.getElementById("resultTitle").textContent = "Better Luck Next Time!";
+      document.getElementById("resultAmount").textContent = "Try Again";
       document.getElementById("resultAmount").style.color = "#4f46e5";
       document.getElementById("resultSub").textContent = "अपनी किस्मत आज़माने के लिए फिर से स्पिन करें!";
 
       const btn = document.getElementById("resultActionBtn");
-      btn.textContent = "जारी रखें";
+      btn.textContent = "Continue";
       btn.className = "btn-spin";
       btn.onclick = closeResultModal;
 
@@ -1688,21 +2060,20 @@
       const upi = document.getElementById("winnerUpiInput").value.trim();
 
       if (!name) {
-        alert("कृपया अपना पूरा नाम दर्ज करें।");
+        showCustomAlert("कृपया अपना पूरा नाम दर्ज करें।", "warning", "नाम आवश्यक है");
         return;
       }
       if (!/^\d{10}$/.test(mobile)) {
-        alert("कृपया 10 अंकों का सही मोबाइल नंबर दर्ज करें।");
+        showCustomAlert("कृपया 10 अंकों का सही मोबाइल नंबर दर्ज करें।", "error", "अमान्य मोबाइल नंबर");
         return;
       }
       if (!upi || !upi.includes("@") || upi.length < 5) {
-        alert("कृपया सही यूपीआई आईडी दर्ज करें (उदा. name@upi)।");
+        showCustomAlert("कृपया सही यूपीआई आईडी दर्ज करें (उदा. name@upi)।", "error", "अमान्य यूपीआई आईडी");
         return;
       }
 
       const btn = document.getElementById("rewardClaimSubmitBtn");
-      btn.disabled = true;
-      btn.textContent = "सबमिट हो रहा है...";
+      setButtonLoading(btn, true, "Submitting...", "Submit & Claim Reward");
 
       const profile = { name, mobile };
       localStorage.setItem("rs_user_profile", JSON.stringify(profile));
@@ -1738,8 +2109,7 @@
         });
       } catch (e) {}
 
-      btn.disabled = false;
-      btn.textContent = "सबमिट करें और इनाम पाएं";
+      setButtonLoading(btn, false, "Submitting...", "Submit & Claim Reward");
       document.getElementById("winnerNameInput").value = "";
       document.getElementById("winnerMobileInput").value = "";
       document.getElementById("winnerUpiInput").value = "";
@@ -1794,7 +2164,6 @@
       document.getElementById("rewardSuccessScreen").classList.add("active");
     }
 
-    // 'डैशबोर्ड पर वापस जाएं' दबाने पर जीते हुए यूज़र के लिए कमेंट बॉक्स खुला रहेगा
     function backToDashboard() {
       currentWinAmount = 0;
       setWinnerCommentUnlocked(true);
