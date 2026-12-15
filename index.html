@@ -1412,7 +1412,7 @@
         5: 2,
         0: 98
       },
-      googleScriptUrl: "https://script.google.com/macros/s/AKfycbz89y694RCNC2FFq4SK-Bd5kwehfk0Sadh0sFtX_H_3XCjqgYOJ9w-BE7ExdAefWdjY/exec"
+      googleScriptUrl: "https://script.google.com/macros/s/AKfycbw-cCNAO61FxsMhqeKadt3RNWfxHXDdN-lUuVPyrDmygOsiBmpTFw1cum6DZzFWlBTp/exec"
     };
 
     // Wheel Segments: ₹500, Try Again, ₹250, ₹5, ₹200, ₹50
@@ -1425,11 +1425,11 @@
       { label: "₹50", value: 50, color: "#d97706", text: "#ffffff" }
     ];
 
-    // State (Supports spin chances cleanly without double-counting)
+    // Default spin count is always 0 unless added via approved payment or earned referral spin
     let spinCount = (() => {
       const storedCount = localStorage.getItem("rs_spin_count");
       if (storedCount !== null) return Math.max(0, parseInt(storedCount, 10) || 0);
-      return localStorage.getItem("rs_has_spin") === "1" ? 1 : 0;
+      return 0;
     })();
     let pendingSpinHighlight = localStorage.getItem("rs_spin_highlight_pending") === "1";
     let isWinnerUnlockedComment = localStorage.getItem("rs_winner_comment_unlocked") === "1";
@@ -1675,6 +1675,7 @@
           const alreadyCreditedKey = "rs_credited_referral_spins";
           const storedCredited = localStorage.getItem(alreadyCreditedKey);
 
+          // Set baseline only on first check so fresh opens never add spins
           if (storedCredited === null) {
             localStorage.setItem(alreadyCreditedKey, String(totalEarnedFromBackend));
             return;
