@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>रॉयल स्पिन — तुरंत यूपीआई रिवॉर्ड लकी ड्रॉ</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --emerald: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header (Left Title + Right Share Button) */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      width: 100%;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.2px;
+      line-height: 1.25;
+    }
+
+    .brand-tagline {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn-header-share {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-header-share:active {
+      transform: scale(0.97);
+    }
+
+    /* Main Stage Adjusted to Top */
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 16px;
+      padding: 18px 16px 32px;
+    }
+
+    /* Clean Single Dashboard Card (Only Wheel & Button) */
+    .wheel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: 290px;
+      height: 290px;
+      margin-bottom: 24px;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 24px solid #ef4444;
+      z-index: 10;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    }
+
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 6px solid #1e293b;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+      transition: transform 4.5s cubic-bezier(0.15, 0.85, 0.15, 1);
+    }
+
+    .center-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 50px;
+      height: 50px;
+      background: #ffffff;
+      border: 4px solid #1e293b;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--primary);
+      z-index: 5;
+    }
+
+    .btn-spin {
+      width: 100%;
+      padding: 15px 24px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #4f46e5, #3730a3);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-spin:active {
+      transform: scale(0.98);
+    }
+
+    .btn-spin:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Comment Card Below Spin Card */
+    .comment-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comment-heading {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .comment-form-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comment-form-box.unlocked {
+      display: flex;
+    }
+
+    .comment-form-box textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      resize: none;
+    }
+
+    .comment-form-box textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-comment {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-comment:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-comment:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .comment-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5, #3730a3);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .comment-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .comment-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .comment-text {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    /* Full-Screen Pages */
+    .fullscreen-page {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 18px 16px 24px;
+      overflow-y: auto;
+      z-index: 60;
+    }
+
+    .fullscreen-page.active {
+      display: flex;
+    }
+
+    .page-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 400px;
+      border-radius: 24px;
+      padding: 24px 22px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
+      position: relative;
+      text-align: center;
+    }
+
+    .page-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: #f1f5f9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .price-tag {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 6px;
+    }
+
+    .qr-box {
+      width: 184px;
+      height: 184px;
+      margin: 16px auto;
+      padding: 10px;
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+
+    .qr-box canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    .upi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f1f5f9;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-copy {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .input-group {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .input-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .input-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Fullscreen Processing Screen */
+    .fullscreen-process {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      color: #ffffff;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 100;
+    }
+
+    .fullscreen-process.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 54px;
+      height: 54px;
+      border: 4px solid rgba(255, 255, 255, 0.15);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .timer-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 16px 28px;
+      border-radius: 14px;
+      margin: 18px 0;
+    }
+
+    .timer-digits {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      color: #38bdf8;
+    }
+
+    .utr-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    /* Attractive Full-Screen Reward Receipt / Paid Success Screen */
+    .fullscreen-receipt {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #064e3b 0%, #0f172a 55%, #1e1b4b 100%);
+      color: #ffffff;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      z-index: 110;
+      overflow-y: auto;
+    }
+
+    .fullscreen-receipt.active {
+      display: flex;
+    }
+
+    .receipt-card {
+      background: #ffffff;
+      color: var(--text);
+      width: 100%;
+      max-width: 390px;
+      border-radius: 26px;
+      padding: 28px 22px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .receipt-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .receipt-check {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-size: 30px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      box-shadow: 0 10px 22px rgba(16, 185, 129, 0.35);
+    }
+
+    .receipt-amount {
+      font-size: 44px;
+      font-weight: 900;
+      color: #059669;
+      letter-spacing: -1px;
+      margin: 6px 0 4px;
+    }
+
+    .receipt-details {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin: 18px 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      text-align: left;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      border-bottom: 1px dashed #e2e8f0;
+      padding-bottom: 9px;
+    }
+
+    .receipt-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .receipt-label {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .receipt-value {
+      color: var(--text);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .receipt-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-share-win {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+    }
+
+    /* Result Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      position: relative;
+      text-align: center;
+    }
+
+    .result-amount {
+      font-size: 36px;
+      font-weight: 800;
+      margin: 10px 0;
+      color: var(--primary);
+    }
+
+    .btn-reward {
+      width: 100%;
+      padding: 15px 24px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header (Left Title + Right Share Button) -->
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1 class="brand-title">रॉयल स्पिन</h1>
+        <p class="brand-tagline">तुरंत यूपीआई रिवॉर्ड लकी ड्रॉ</p>
+      </div>
+      <button class="btn-header-share" onclick="shareAppFromHeader()">
+        <span>शेयर करें</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage: Spin Card at Top + Comment Card Below -->
+  <main class="main-stage">
+    <!-- Spin Card -->
+    <div class="wheel-card">
+      <div class="wheel-wrapper">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="320" height="320"></canvas>
+        <div class="center-hub">स्पिन</div>
+      </div>
+
+      <button id="spinBtn" class="btn-spin" onclick="handleSpinClick()">
+        अभी स्पिन करें
+      </button>
+    </div>
+
+    <!-- Comment Card: Heading & Existing Comments Always Visible; Input Box Controlled by COMMENTS_ENABLED -->
+    <div id="commentCard" class="comment-card">
+      <h2 class="comment-heading">कमेंट</h2>
+      <div id="commentFormBox" class="comment-form-box">
+        <textarea id="commentInput" rows="3" maxlength="250" placeholder="अपनी राय लिखें..."></textarea>
+        <button id="commentSendBtn" class="btn-comment" onclick="submitComment()">भेजें</button>
+      </div>
+      <div id="commentList" class="comment-list"></div>
+    </div>
+  </main>
+
+  <!-- Full-Screen Add Spin Payment Page (Dynamic UPI QR Code from Google Sheet) -->
+  <div id="paymentPage" class="fullscreen-page">
+    <div class="page-box">
+      <button class="page-close" onclick="closePaymentPage()">×</button>
+      <h2 id="paymentPageHeading" style="font-size:20px; font-weight:800;">स्पिन जोड़ें — ₹10</h2>
+      <div id="paymentPriceTag" class="price-tag">₹10</div>
+      <p id="paymentPriceSub" style="font-size:13px; color:#64748b; margin-top:4px;">₹10 भुगतान करने के लिए क्यूआर कोड स्कैन करें या यूपीआई आईडी कॉपी करें</p>
+
+      <div class="qr-box">
+        <canvas id="upiQrCanvas" width="220" height="220"></canvas>
+      </div>
+
+      <div class="upi-row">
+        <span id="upiIdDisplay">merchant@upi</span>
+        <button class="btn-copy" onclick="copyUpi()">यूपीआई कॉपी करें</button>
+      </div>
+
+      <div class="input-group">
+        <label for="utrInput">12 अंकों का यूटीआर (UTR) नंबर दर्ज करें</label>
+        <input type="text" id="utrInput" maxlength="12" placeholder="उदा. 435012345678" inputmode="numeric" />
+      </div>
+
+      <button id="utrSubmitBtn" class="btn-spin" onclick="submitUtr()">
+        यूटीआर सबमिट करें
+      </button>
+    </div>
+  </div>
+
+  <!-- Full-Screen Payment Processing Page (Live Syncs with Google Sheet) -->
+  <div id="processingScreen" class="fullscreen-process">
+    <div class="spinner"></div>
+    <span class="utr-badge">यूटीआर: <span id="activeUtrText">---</span></span>
+    <h2 style="font-size:24px; font-weight:800;">भुगतान सत्यापन प्रक्रिया जारी है</h2>
+    <p id="processingDescText" style="max-width:420px; color:#94a3b8; font-size:14px; margin-top:8px;">
+      आपके ₹10 भुगतान की जांच गूगल शीट से की जा रही है। स्वीकृत होते ही यह स्क्रीन बंद हो जाएगी और व्हील पर <strong>1 स्पिन</strong> जुड़ जाएगा।
+    </p>
+
+    <div class="timer-box">
+      <div style="font-size:11px; letter-spacing:0.5px; color:#94a3b8; margin-bottom:4px;">
+        सत्यापन शेष समय
+      </div>
+      <div id="countdownTimer" class="timer-digits">12:00:00</div>
+    </div>
+
+    <p style="font-size:12px; color:#64748b;">पेज बंद या रिफ्रेश करने पर भी आपका टाइमर सुरक्षित रहेगा।</p>
+  </div>
+
+  <!-- Result Popup (Shows "Get Reward" when user wins, "Continue" when Try Again) -->
+  <div id="resultModal" class="overlay">
+    <div class="modal">
+      <h3 id="resultTitle" style="font-size:20px; font-weight:800;">अगली बार बेहतर प्रयास करें!</h3>
+      <div id="resultAmount" class="result-amount">फिर प्रयास करें</div>
+      <p id="resultSub" style="font-size:14px; color:#64748b; margin-bottom:18px;">
+        अपनी किस्मत आज़माने के लिए फिर से स्पिन करें!
+      </p>
+      <button id="resultActionBtn" class="btn-spin" onclick="closeResultModal()">
+        जारी रखें
+      </button>
+    </div>
+  </div>
+
+  <!-- Reward Claim Page: Name + Mobile Number + UPI ID -->
+  <div id="rewardClaimPage" class="fullscreen-page">
+    <div class="page-box">
+      <h2 style="font-size:20px; font-weight:800;">अपना इनाम प्राप्त करें</h2>
+      <div id="claimAmountTag" class="price-tag" style="color:#059669;">₹5</div>
+      <p style="font-size:13px; color:#64748b; margin:6px 0 18px;">
+        अपना नाम, मोबाइल नंबर और यूपीआई आईडी दर्ज करें
+      </p>
+
+      <div class="input-group">
+        <label for="winnerNameInput">पूरा नाम</label>
+        <input type="text" id="winnerNameInput" maxlength="50" placeholder="अपना नाम लिखें" />
+      </div>
+
+      <div class="input-group">
+        <label for="winnerMobileInput">मोबाइल नंबर</label>
+        <input type="tel" id="winnerMobileInput" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" inputmode="numeric" />
+      </div>
+
+      <div class="input-group" style="margin-bottom:18px;">
+        <label for="winnerUpiInput">आपकी यूपीआई आईडी</label>
+        <input type="text" id="winnerUpiInput" maxlength="60" placeholder="उदा. yourname@okicici" />
+      </div>
+
+      <button id="rewardClaimSubmitBtn" class="btn-reward" onclick="submitRewardClaim()">
+        सबमिट करें और इनाम पाएं
+      </button>
+    </div>
+  </div>
+
+  <!-- Full-Screen Reward Payment Process Page (Live Syncs with Google Sheet Rewards Tab) -->
+  <div id="payoutProcessScreen" class="fullscreen-process">
+    <div class="spinner" style="border-top-color:#10b981;"></div>
+    <span class="utr-badge" style="background:rgba(16,185,129,0.18); color:#6ee7b7;">
+      इनाम राशि: <span id="payoutAmountBadge">₹5</span>
+    </span>
+    <h2 style="font-size:24px; font-weight:800;">इनाम भुगतान प्रक्रिया जारी है</h2>
+    <p style="max-width:420px; color:#94a3b8; font-size:14px; margin-top:8px;">
+      आपकी जीती हुई राशि <strong id="payoutUpiPreview" style="color:#ffffff;">---</strong> पर भेजी जा रही है। कृपया भुगतान पूरा होने तक प्रतीक्षा करें।
+    </p>
+  </div>
+
+  <!-- Attractive Full-Screen Reward Paid Confirmation Page -->
+  <div id="rewardSuccessScreen" class="fullscreen-receipt">
+    <div class="receipt-card">
+      <div class="receipt-check">✓</div>
+      <div class="receipt-badge">● यूपीआई इनाम भेजा गया</div>
+      <h2 style="font-size:20px; font-weight:800; color:#0f172a;">बधाई हो!</h2>
+      <div id="receiptWinAmount" class="receipt-amount">₹5</div>
+      <p style="font-size:12px; color:#64748b;">आपकी इनाम राशि आपके यूपीआई खाते में सफलतापूर्वक भेज दी गई है</p>
+
+      <div class="receipt-details">
+        <div class="receipt-row">
+          <span class="receipt-label">विजेता का नाम</span>
+          <span id="receiptName" class="receipt-value">---</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">मोबाइल नंबर</span>
+          <span id="receiptMobile" class="receipt-value">*****00000</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">यूपीआई आईडी</span>
+          <span id="receiptUpi" class="receipt-value">*****@upi</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">स्थिति</span>
+          <span class="receipt-value" style="color:#059669;">भुगतान सफल</span>
+        </div>
+      </div>
+
+      <div class="receipt-actions">
+        <button class="btn-share-win" onclick="shareWinningWithReferral()">
+          जीत की लिंक शेयर करें
+        </button>
+        <button class="btn-spin" onclick="backToDashboard()">
+          डैशबोर्ड पर वापस जाएं
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 100% OFFLINE & REAL-TIME QR CODE GENERATOR (ISO/IEC 18004)
+    // ==========================================
+    const RealQrGenerator = (() => {
+      const EXP = new Array(256), LOG = new Array(256);
+      for (let i = 0; i < 8; i++) EXP[i] = 1 << i;
+      for (let i = 8; i < 256; i++) EXP[i] = EXP[i - 4] ^ EXP[i - 5] ^ EXP[i - 6] ^ EXP[i - 8];
+      for (let i = 0; i < 255; i++) LOG[EXP[i]] = i;
+      const gexp = n => { while (n < 0) n += 255; while (n >= 256) n -= 255; return EXP[n]; };
+      const glog = n => LOG[n];
+
+      function polyMul(p1, p2) {
+        const res = new Array(p1.length + p2.length - 1).fill(0);
+        for (let i = 0; i < p1.length; i++)
+          for (let j = 0; j < p2.length; j++)
+            res[i + j] ^= gexp(glog(p1[i]) + glog(p2[j]));
+        return res;
+      }
+      function polyMod(dividend, divisor) {
+        let res = dividend.slice();
+        while (res.length >= divisor.length) {
+          if (res[0] !== 0) {
+            const factor = glog(res[0]);
+            for (let i = 0; i < divisor.length; i++) res[i] ^= gexp(glog(divisor[i]) + factor);
+          }
+          res.shift();
+        }
+        return res;
+      }
+      function rsGenPoly(ecLen) {
+        let poly = [1];
+        for (let i = 0; i < ecLen; i++) poly = polyMul(poly, [1, gexp(i)]);
+        return poly;
+      }
+
+      // Version 1..6 (Level M) capacity & EC specs
+      const VERSIONS = [
+        null,
+        { size: 21, total: 26, data: 16, ec: 10, blocks: 1 },
+        { size: 25, total: 44, data: 28, ec: 16, blocks: 1 },
+        { size: 29, total: 70, data: 44, ec: 26, blocks: 1 },
+        { size: 33, total: 100, data: 64, ec: 18, blocks: 2 },
+        { size: 37, total: 134, data: 86, ec: 24, blocks: 2 },
+        { size: 41, total: 172, data: 108, ec: 16, blocks: 4 }
+      ];
+      const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]];
+
+      function encodeBytes(text) {
+        const bytes = Array.from(new TextEncoder().encode(text));
+        let ver = 1;
+        while (ver <= 6 && bytes.length + 2 > VERSIONS[ver].data) ver++;
+        if (ver > 6) ver = 6;
+        const spec = VERSIONS[ver];
+        const maxBytes = spec.data - 2;
+        const payload = bytes.slice(0, maxBytes);
+
+        const bits = [];
+        const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(payload.length, 8);
+        payload.forEach(b => pushBits(b, 8));
+        pushBits(0, Math.min(4, spec.data * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const codewords = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          codewords.push(b);
+        }
+        const pads = [0xec, 0x11];
+        let pIdx = 0;
+        while (codewords.length < spec.data) codewords.push(pads[pIdx++ % 2]);
+
+        // Split into blocks & compute Reed-Solomon EC
+        const blockLen = Math.floor(spec.data / spec.blocks);
+        const extraBlocks = spec.data % spec.blocks;
+        const gen = rsGenPoly(spec.ec);
+        const dataBlocks = [], ecBlocks = [];
+        let offset = 0;
+        for (let b = 0; b < spec.blocks; b++) {
+          const len = blockLen + (b >= spec.blocks - extraBlocks ? 1 : 0);
+          const chunk = codewords.slice(offset, offset + len);
+          offset += len;
+          dataBlocks.push(chunk);
+          ecBlocks.push(polyMod(chunk.concat(new Array(spec.ec).fill(0)), gen));
+        }
+
+        const finalBytes = [];
+        const maxBlockLen = blockLen + (extraBlocks > 0 ? 1 : 0);
+        for (let i = 0; i < maxBlockLen; i++)
+          for (let b = 0; b < spec.blocks; b++)
+            if (i < dataBlocks[b].length) finalBytes.push(dataBlocks[b][i]);
+        for (let i = 0; i < spec.ec; i++)
+          for (let b = 0; b < spec.blocks; b++)
+            finalBytes.push(ecBlocks[b][i]);
+
+        return { ver, size: spec.size, finalBytes };
+      }
+
+      function buildMatrix(text) {
+        const { ver, size, finalBytes } = encodeBytes(text);
+        const grid = Array.from({ length: size }, () => new Array(size).fill(null));
+        const fixed = Array.from({ length: size }, () => new Array(size).fill(false));
+
+        const setMod = (r, c, val) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            grid[r][c] = val ? 1 : 0;
+            fixed[r][c] = true;
+          }
+        };
+
+        const placeFinder = (r0, c0) => {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+              const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              setMod(r0 + r, c0 + c, inOuter && (onBorder || inCenter));
+            }
+          }
+        };
+
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+
+        // Alignment patterns
+        const centers = ALIGN[ver];
+        for (const r of centers) {
+          for (const c of centers) {
+            if (fixed[r][c]) continue;
+            for (let dr = -2; dr <= 2; dr++)
+              for (let dc = -2; dc <= 2; dc++)
+                setMod(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+          }
+        }
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          if (!fixed[6][i]) setMod(6, i, i % 2 === 0);
+          if (!fixed[i][6]) setMod(i, 6, i % 2 === 0);
+        }
+
+        // Reserve format info + dark module
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) { setMod(8, i, 0); setMod(i, 8, 0); }
+        }
+        for (let i = 0; i < 8; i++) {
+          setMod(8, size - 1 - i, 0);
+          setMod(size - 1 - i, 8, 0);
+        }
+        setMod(size - 8, 8, 1);
+
+        // Place data bits (mask 0: (r + c) % 2 === 0)
+        const bitStream = [];
+        finalBytes.forEach(byte => { for (let i = 7; i >= 0; i--) bitStream.push((byte >> i) & 1); });
+        let bitIdx = 0, dir = -1, col = size - 1;
+        while (col > 0) {
+          if (col === 6) col--;
+          for (let step = 0; step < size; step++) {
+            const r = dir === -1 ? size - 1 - step : step;
+            for (let dc = 0; dc < 2; dc++) {
+              const c = col - dc;
+              if (!fixed[r][c]) {
+                const raw = bitIdx < bitStream.length ? bitStream[bitIdx++] : 0;
+                grid[r][c] = ((r + c) % 2 === 0) ? (raw ^ 1) : raw;
+              }
+            }
+          }
+          dir = -dir;
+          col -= 2;
+        }
+
+        // Format bits for Error Correction Level M (00) + Mask 0 (000) => 101010000010010
+        const fmt = [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0];
+        const coords1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+        const coords2 = [
+          [size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],
+          [8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]
+        ];
+        for (let i = 0; i < 15; i++) {
+          grid[coords1[i][0]][coords1[i][1]] = fmt[i];
+          grid[coords2[i][0]][coords2[i][1]] = fmt[i];
+        }
+
+        return grid;
+      }
+
+      function renderToCanvas(canvas, text) {
+        const matrix = buildMatrix(text);
+        const n = matrix.length;
+        const quiet = 2;
+        const total = n + quiet * 2;
+        const scale = Math.floor(canvas.width / total);
+        const offset = Math.floor((canvas.width - total * scale) / 2);
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#0f172a";
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (matrix[r][c] === 1) {
+              ctx.fillRect(
+                offset + (c + quiet) * scale,
+                offset + (r + quiet) * scale,
+                scale,
+                scale
+              );
+            }
+          }
+        }
+      }
+
+      return { renderToCanvas };
+    })();
+
+    // ==========================================
+    // कॉन्फ़िगरेशन (गूगल शीट वेब ऐप यूआरएल)
+    // ==========================================
+    const APP_CONFIG = {
+      upiId: "merchant@upi",
+      spinCost: 10,
+      verificationHours: 12,
+      commentsEnabled: localStorage.getItem("rs_comments_enabled") !== "0",
+      chances: {
+        500: 0,
+        250: 0,
+        200: 0,
+        50: 0,
+        5: 2,
+        0: 98
+      },
+      googleScriptUrl: "https://script.google.com/macros/s/AKfycbyOcIodqqw-gI3eEo-SVs3U64s1C8OJ2RuQM2Jr9gFggwPoq0Xn8M3GRYyQF8JDw__d/exec"
+    };
+
+    // व्हील के हिस्से: ₹500, ₹250, ₹200, ₹50, ₹5, फिर प्रयास करें
+    const SEGMENTS = [
+      { label: "₹500", value: 500, color: "#4f46e5", text: "#ffffff" },
+      { label: "फिर प्रयास करें", value: 0, color: "#1e293b", text: "#ffffff" },
+      { label: "₹250", value: 250, color: "#0284c7", text: "#ffffff" },
+      { label: "₹5", value: 5, color: "#10b981", text: "#ffffff" },
+      { label: "₹200", value: 200, color: "#7c3aed", text: "#ffffff" },
+      { label: "₹50", value: 50, color: "#d97706", text: "#ffffff" }
+    ];
+
+    // स्टेट
+    let hasApprovedSpin = localStorage.getItem("rs_has_spin") === "1";
+    let isWinnerUnlockedComment = localStorage.getItem("rs_winner_comment_unlocked") === "1";
+    let currentWinAmount = 0;
+    let lastReceiptWinAmount = 5;
+    let currentRotation = 0;
+    let isSpinning = false;
+    let timerInterval = null;
+    let pollInterval = null;
+    let payoutPollInterval = null;
+
+    // प्रारंभिक सेटअप
+    applyConfigToUI();
+    applyCommentBoxVisibility();
+    captureReferralParam();
+    drawWheel();
+    checkPendingVerification();
+    checkPendingRewardClaim();
+    renderComments();
+    syncFromGoogleSheet();
+
+    // जीते हुए यूज़र के लिए 'डैशबोर्ड पर वापस जाएं' के बाद ही कमेंट लिखने का बॉक्स खुला रहेगा
+    function setWinnerCommentUnlocked(unlocked) {
+      isWinnerUnlockedComment = Boolean(unlocked);
+      localStorage.setItem("rs_winner_comment_unlocked", isWinnerUnlockedComment ? "1" : "0");
+      applyCommentBoxVisibility();
+    }
+
+    // Comment section OFF होने पर भी हेडिंग और पहले के कमेंट दिखेंगे; केवल लिखने का बॉक्स बंद रहेगा
+    function applyCommentBoxVisibility() {
+      const formBox = document.getElementById("commentFormBox");
+      if (APP_CONFIG.commentsEnabled && isWinnerUnlockedComment) {
+        formBox.classList.add("unlocked");
+      } else {
+        formBox.classList.remove("unlocked");
+      }
+    }
+
+    // 100% CORS-Free Google Sheet API Call
+    async function callSheetApi(paramsObj) {
+      if (!APP_CONFIG.googleScriptUrl || !APP_CONFIG.googleScriptUrl.startsWith("https://")) {
+        return null;
+      }
+      const url = new URL(APP_CONFIG.googleScriptUrl);
+      Object.keys(paramsObj).forEach(key => {
+        url.searchParams.set(key, String(paramsObj[key]));
+      });
+      url.searchParams.set("_t", Date.now().toString());
+      const res = await fetch(url.toString(), { method: "GET" });
+      return await res.json();
+    }
+
+    // Google Sheet की UPI ID और Spin Cost से Live Scannable UPI QR Code बनाएं
+    function renderSheetUpiQr() {
+      const qrCanvas = document.getElementById("upiQrCanvas");
+      if (!qrCanvas) return;
+      const upi = encodeURIComponent(String(APP_CONFIG.upiId || "merchant@upi").trim());
+      const amount = Number(APP_CONFIG.spinCost || 10).toFixed(2);
+      const upiUri = `upi://pay?pa=${upi}&pn=RoyalSpin&am=${amount}&cu=INR`;
+      RealQrGenerator.renderToCanvas(qrCanvas, upiUri);
+    }
+
+    function applyConfigToUI() {
+      document.getElementById("upiIdDisplay").textContent = APP_CONFIG.upiId;
+      document.getElementById("paymentPageHeading").textContent = `स्पिन जोड़ें — ₹${APP_CONFIG.spinCost}`;
+      document.getElementById("paymentPriceTag").textContent = `₹${APP_CONFIG.spinCost}`;
+      document.getElementById("paymentPriceSub").textContent = `₹${APP_CONFIG.spinCost} भुगतान करने के लिए क्यूआर कोड स्कैन करें या यूपीआई आईडी कॉपी करें`;
+      document.getElementById("processingDescText").innerHTML = `आपके ₹${APP_CONFIG.spinCost} भुगतान की जांच गूगल शीट से की जा रही है। स्वीकृत होते ही यह स्क्रीन बंद हो जाएगी और व्हील पर <strong>1 स्पिन</strong> जुड़ जाएगा।`;
+      applyCommentBoxVisibility();
+      renderSheetUpiQr();
+    }
+
+    async function syncFromGoogleSheet() {
+      try {
+        const data = await callSheetApi({ action: "config" });
+        if (data && data.ok && data.config) {
+          APP_CONFIG.upiId = data.config.upiId || APP_CONFIG.upiId;
+          APP_CONFIG.spinCost = Number(data.config.spinCost || APP_CONFIG.spinCost);
+          APP_CONFIG.verificationHours = Number(data.config.verificationHours || APP_CONFIG.verificationHours);
+          if (typeof data.config.commentsEnabled === "boolean") {
+            APP_CONFIG.commentsEnabled = data.config.commentsEnabled;
+            localStorage.setItem("rs_comments_enabled", APP_CONFIG.commentsEnabled ? "1" : "0");
+          }
+          if (data.config.chances) {
+            APP_CONFIG.chances = {
+              500: Number(data.config.chances["500"] || 0),
+              250: Number(data.config.chances["250"] || 0),
+              200: Number(data.config.chances["200"] || 0),
+              50: Number(data.config.chances["50"] || 0),
+              5: Number(data.config.chances["5"] || 0),
+              0: Number(data.config.chances["0"] || 0)
+            };
+          }
+          applyConfigToUI();
+        }
+        if (data && Array.isArray(data.comments)) {
+          localStorage.setItem("rs_comments_list", JSON.stringify(data.comments));
+          renderComments();
+        }
+      } catch (e) {}
+    }
+
+    function pickWeightedTargetValue() {
+      const entries = [
+        { value: 500, weight: Math.max(0, Number(APP_CONFIG.chances[500] || 0)) },
+        { value: 250, weight: Math.max(0, Number(APP_CONFIG.chances[250] || 0)) },
+        { value: 200, weight: Math.max(0, Number(APP_CONFIG.chances[200] || 0)) },
+        { value: 50, weight: Math.max(0, Number(APP_CONFIG.chances[50] || 0)) },
+        { value: 5, weight: Math.max(0, Number(APP_CONFIG.chances[5] || 0)) },
+        { value: 0, weight: Math.max(0, Number(APP_CONFIG.chances[0] || 0)) }
+      ];
+
+      const totalWeight = entries.reduce((sum, item) => sum + item.weight, 0);
+      if (totalWeight <= 0) return 0;
+
+      let rand = Math.random() * totalWeight;
+      for (const item of entries) {
+        if (rand < item.weight) {
+          return item.value;
+        }
+        rand -= item.weight;
+      }
+      return 0;
+    }
+
+    function getOrCreateRefCode() {
+      let code = localStorage.getItem("rs_my_ref_code");
+      if (!code) {
+        const profile = getUserProfile();
+        const base = profile && profile.mobile ? profile.mobile.slice(-4) : Math.floor(1000 + Math.random() * 9000);
+        code = "RS" + base + Math.random().toString(36).substring(2, 5).toUpperCase();
+        localStorage.setItem("rs_my_ref_code", code);
+      }
+      return code;
+    }
+
+    function getReferralLink() {
+      const baseUrl = window.location.href.split("?")[0].split("#")[0];
+      return `${baseUrl}?ref=${encodeURIComponent(getOrCreateRefCode())}`;
+    }
+
+    function captureReferralParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const ref = params.get("ref");
+        if (ref && !localStorage.getItem("rs_referred_by")) {
+          localStorage.setItem("rs_referred_by", ref);
+        }
+      } catch (e) {}
+    }
+
+    async function shareAppFromHeader() {
+      const refLink = getReferralLink();
+      const shareText = `🎉 रॉयल स्पिन पर रोज़ाना स्पिन करें और तुरंत यूपीआई (UPI) कैश रिवॉर्ड जीतें! अभी मेरे लिंक से जुड़ें और अपनी किस्मत आज़माएं:\n${refLink}`;
+
+      let shared = false;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "रॉयल स्पिन — तुरंत यूपीआई रिवॉर्ड लकी ड्रॉ",
+            text: shareText,
+            url: refLink
+          });
+          shared = true;
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            return;
+          }
+        }
+      }
+
+      if (!shared) {
+        try {
+          await navigator.clipboard.writeText(shareText);
+        } catch (e) {}
+      }
+
+      const alreadyClaimedFreeShare = localStorage.getItem("rs_share_free_claimed") === "1";
+      if (!alreadyClaimedFreeShare) {
+        localStorage.setItem("rs_share_free_claimed", "1");
+        setSpinAvailability(true);
+        alert("बधाई हो! शेयर करने के लिए आपको 1 स्पिन बिल्कुल फ्री मिल गया है। अब 'अभी स्पिन करें' दबाएं!");
+      } else {
+        setSpinAvailability(true);
+        alert("लिंक कॉपी और शेयर हो गया है! आपको 1 स्पिन मिल गया है।");
+      }
+    }
+
+    async function shareWinningWithReferral() {
+      const refLink = getReferralLink();
+      const wonAmt = lastReceiptWinAmount || 5;
+      const winMessage = `🏆 मैंने अभी-अभी रॉयल स्पिन (RoyalSpin) पर ₹${wonAmt} का इनाम जीता है और राशि सीधे मेरे यूपीआई (UPI) खाते में आ गई है! 💸✨\n\nआप भी नीचे दिए गए मेरे रेफरल लिंक से अभी स्पिन करें और शानदार इनाम जीतें:\n${refLink}`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `मैंने रॉयल स्पिन पर ₹${wonAmt} जीते!`,
+            text: winMessage,
+            url: refLink
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            return;
+          }
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(winMessage);
+        alert("जीत का संदेश और रेफरल लिंक कॉपी हो गया है! अब आप इसे कहीं भी पेस्ट करके शेयर कर सकते हैं।");
+      } catch (e) {
+        alert(winMessage);
+      }
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById("wheelCanvas");
+      const ctx = canvas.getContext("2d");
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 4;
+      const arc = (2 * Math.PI) / SEGMENTS.length;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      SEGMENTS.forEach((seg, i) => {
+        const angle = i * arc - Math.PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, angle, angle + arc);
+        ctx.closePath();
+        ctx.fillStyle = seg.color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = seg.text;
+        ctx.font = seg.label.length > 6 ? "bold 13px sans-serif" : "bold 18px sans-serif";
+        ctx.fillText(seg.label, radius - 20, 6);
+        ctx.restore();
+      });
+    }
+
+    function setSpinAvailability(available) {
+      hasApprovedSpin = available;
+      localStorage.setItem("rs_has_spin", available ? "1" : "0");
+    }
+
+    function getUserProfile() {
+      try {
+        return JSON.parse(localStorage.getItem("rs_user_profile") || "null");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getSavedWinnerUpi() {
+      return localStorage.getItem("rs_saved_winner_upi") || "";
+    }
+
+    function saveWinnerUpi(upi) {
+      localStorage.setItem("rs_saved_winner_upi", String(upi || "").trim());
+    }
+
+    function getComments() {
+      try {
+        return JSON.parse(localStorage.getItem("rs_comments_list") || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderComments() {
+      const list = document.getElementById("commentList");
+      const comments = getComments();
+      list.innerHTML = "";
+      comments.forEach(item => {
+        const cleanName = String(item.name || "").trim();
+        if (!cleanName) return;
+        const firstLetter = Array.from(cleanName)[0];
+        const div = document.createElement("div");
+        div.className = "comment-item";
+        div.innerHTML = `
+          <div class="comment-avatar">${escapeHtml(firstLetter)}</div>
+          <div class="comment-body">
+            <div class="comment-name">${escapeHtml(cleanName)}</div>
+            <div class="comment-text">${escapeHtml(item.comment)}</div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[m]);
+    }
+
+    function maskLastFive(str) {
+      const clean = String(str || "").trim();
+      if (clean.length <= 5) return clean;
+      return "*****" + clean.slice(-5);
+    }
+
+    // स्पिन बटन क्लिक
+    function handleSpinClick() {
+      if (isSpinning) return;
+
+      if (!hasApprovedSpin) {
+        openPaymentPage();
+        return;
+      }
+
+      setSpinAvailability(false);
+      isSpinning = true;
+      document.getElementById("spinBtn").disabled = true;
+
+      const targetValue = pickWeightedTargetValue();
+      const matchingIndices = SEGMENTS
+        .map((s, idx) => (s.value === targetValue ? idx : -1))
+        .filter(idx => idx !== -1);
+      const chosenIndex = matchingIndices[Math.floor(Math.random() * matchingIndices.length)];
+
+      const sliceDeg = 360 / SEGMENTS.length;
+      const targetAngle = 360 - (chosenIndex * sliceDeg + sliceDeg / 2);
+      const extraSpins = 360 * 6;
+      currentRotation += extraSpins + ((targetAngle - (currentRotation % 360) + 360) % 360);
+
+      const canvas = document.getElementById("wheelCanvas");
+      canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+      setTimeout(() => {
+        isSpinning = false;
+        document.getElementById("spinBtn").disabled = false;
+
+        if (targetValue > 0) {
+          currentWinAmount = targetValue;
+          localStorage.setItem("rs_unclaimed_win", String(targetValue));
+          showWinResult(targetValue);
+        } else {
+          showLoseResult();
+        }
+      }, 4600);
+    }
+
+    // कमेंट सबमिट
+    async function submitComment() {
+      if (!APP_CONFIG.commentsEnabled || !isWinnerUnlockedComment) return;
+      const input = document.getElementById("commentInput");
+      const btn = document.getElementById("commentSendBtn");
+      const text = input.value.trim();
+
+      if (!text) {
+        alert("कृपया पहले अपनी राय लिखें।");
+        return;
+      }
+
+      const profile = getUserProfile() || { name: "", mobile: "" };
+      const userName = (profile.name || "").trim();
+
+      btn.disabled = true;
+      btn.textContent = "भेजा जा रहा है...";
+
+      try {
+        const res = await callSheetApi({
+          action: "comment",
+          comment: text,
+          name: userName,
+          mobile: profile.mobile || ""
+        });
+
+        if (res && res.commentsEnabled === false) {
+          APP_CONFIG.commentsEnabled = false;
+          localStorage.setItem("rs_comments_enabled", "0");
+          applyCommentBoxVisibility();
+          btn.disabled = false;
+          btn.textContent = "भेजें";
+          return;
+        }
+
+        if (res && Array.isArray(res.comments)) {
+          localStorage.setItem("rs_comments_list", JSON.stringify(res.comments));
+          renderComments();
+        } else if (userName) {
+          const comments = getComments();
+          comments.unshift({ name: userName, comment: text });
+          localStorage.setItem("rs_comments_list", JSON.stringify(comments));
+          renderComments();
+        }
+
+        input.value = "";
+        await syncFromGoogleSheet();
+      } catch (e) {
+        if (userName) {
+          const comments = getComments();
+          comments.unshift({ name: userName, comment: text });
+          localStorage.setItem("rs_comments_list", JSON.stringify(comments));
+          renderComments();
+        }
+        input.value = "";
+      }
+
+      btn.disabled = false;
+      btn.textContent = "भेजें";
+    }
+
+    async function openPaymentPage() {
+      renderSheetUpiQr();
+      document.getElementById("paymentPage").classList.add("active");
+      await syncFromGoogleSheet();
+    }
+
+    function closePaymentPage() {
+      document.getElementById("paymentPage").classList.remove("active");
+    }
+
+    function copyUpi() {
+      navigator.clipboard.writeText(APP_CONFIG.upiId);
+      alert("यूपीआई आईडी कॉपी हो गई है: " + APP_CONFIG.upiId);
+    }
+
+    // UTR सबमिट (सीधे Google Sheet में सबमिट करते समय शीट से चेक होकर असली Duplicate / Pending होने पर ही Alert देगा)
+    async function submitUtr() {
+      const utr = document.getElementById("utrInput").value.trim();
+      if (!/^\d{12}$/.test(utr)) {
+        alert("कृपया 12 अंकों का सही यूटीआर (UTR) नंबर दर्ज करें।");
+        return;
+      }
+
+      const btn = document.getElementById("utrSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "जांच हो रही है...";
+
+      const profile = getUserProfile() || { name: "", mobile: "" };
+
+      try {
+        const res = await callSheetApi({
+          action: "submit",
+          utr: utr,
+          amount: APP_CONFIG.spinCost,
+          name: profile.name,
+          mobile: profile.mobile
+        });
+
+        if (res && res.duplicate === true) {
+          btn.disabled = false;
+          btn.textContent = "यूटीआर सबमिट करें";
+          alert(res.message || "यह UTR नंबर पहले ही उपयोग किया जा चुका है (Duplicate)! कृपया नया UTR दर्ज करें।");
+          return;
+        }
+
+        if (res && res.pending === true) {
+          btn.disabled = false;
+          btn.textContent = "यूटीआर सबमिट करें";
+          alert(res.message || "यह UTR नंबर पहले से Pending (सत्यापन प्रक्रिया में) है! कृपया प्रतीक्षा करें।");
+          return;
+        }
+
+        const endTime = Date.now() + APP_CONFIG.verificationHours * 60 * 60 * 1000;
+        localStorage.setItem("rs_pending_utr", utr);
+        localStorage.setItem("rs_pending_end", endTime.toString());
+
+        btn.disabled = false;
+        btn.textContent = "यूटीआर सबमिट करें";
+        document.getElementById("utrInput").value = "";
+        closePaymentPage();
+        startProcessingScreen(utr, endTime);
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = "यूटीआर सबमिट करें";
+        alert("गूगल शीट से संपर्क नहीं हो पाया। कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।");
+      }
+    }
+
+    function checkPendingVerification() {
+      const utr = localStorage.getItem("rs_pending_utr");
+      const endTime = parseInt(localStorage.getItem("rs_pending_end") || "0", 10);
+      if (utr && endTime > Date.now()) {
+        startProcessingScreen(utr, endTime);
+      }
+    }
+
+    function startProcessingScreen(utr, endTime) {
+      document.getElementById("activeUtrText").textContent = utr;
+      document.getElementById("processingScreen").classList.add("active");
+
+      clearInterval(timerInterval);
+      function tick() {
+        const diff = endTime - Date.now();
+        if (diff <= 0) {
+          clearInterval(timerInterval);
+          document.getElementById("countdownTimer").textContent = "00:00:00";
+          return;
+        }
+        const hrs = String(Math.floor(diff / 3600000)).padStart(2, "0");
+        const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+        const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+        document.getElementById("countdownTimer").textContent = `${hrs}:${mins}:${secs}`;
+      }
+      tick();
+      timerInterval = setInterval(tick, 1000);
+
+      clearInterval(pollInterval);
+      async function checkNow() {
+        try {
+          const data = await callSheetApi({ action: "status", utr: utr });
+          if (data && data.status && data.status.toLowerCase() === "approved") {
+            approveFromSheet();
+          }
+        } catch (e) {}
+      }
+      checkNow();
+      pollInterval = setInterval(checkNow, 4000);
+    }
+
+    function approveFromSheet() {
+      localStorage.removeItem("rs_pending_utr");
+      localStorage.removeItem("rs_pending_end");
+      clearInterval(timerInterval);
+      clearInterval(pollInterval);
+
+      document.getElementById("processingScreen").classList.remove("active");
+      document.getElementById("paymentPage").classList.remove("active");
+      setSpinAvailability(true);
+    }
+
+    function onGetRewardClicked() {
+      closeResultModal();
+      openRewardClaimPage();
+    }
+
+    function showWinResult(amount) {
+      document.getElementById("resultTitle").textContent = "बधाई हो! आप जीत गए!";
+      document.getElementById("resultAmount").textContent = `₹${amount}`;
+      document.getElementById("resultAmount").style.color = "#059669";
+      document.getElementById("resultSub").textContent = `अपनी यूपीआई आईडी पर ₹${amount} प्राप्त करने के लिए 'इनाम पाएं' पर क्लिक करें।`;
+
+      const btn = document.getElementById("resultActionBtn");
+      btn.textContent = "इनाम पाएं";
+      btn.className = "btn-reward";
+      btn.onclick = onGetRewardClicked;
+
+      document.getElementById("resultModal").classList.add("active");
+    }
+
+    function showLoseResult() {
+      document.getElementById("resultTitle").textContent = "अगली बार बेहतर प्रयास करें!";
+      document.getElementById("resultAmount").textContent = "फिर प्रयास करें";
+      document.getElementById("resultAmount").style.color = "#4f46e5";
+      document.getElementById("resultSub").textContent = "अपनी किस्मत आज़माने के लिए फिर से स्पिन करें!";
+
+      const btn = document.getElementById("resultActionBtn");
+      btn.textContent = "जारी रखें";
+      btn.className = "btn-spin";
+      btn.onclick = closeResultModal;
+
+      document.getElementById("resultModal").classList.add("active");
+    }
+
+    function closeResultModal() {
+      document.getElementById("resultModal").classList.remove("active");
+    }
+
+    function checkPendingRewardClaim() {
+      const unclaimed = parseInt(localStorage.getItem("rs_unclaimed_win") || "0", 10);
+      const pendingPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null");
+
+      if (pendingPayout && pendingPayout.amount > 0) {
+        currentWinAmount = pendingPayout.amount;
+        startPayoutProcessScreen(pendingPayout.upi, pendingPayout.amount);
+      } else if (unclaimed > 0) {
+        currentWinAmount = unclaimed;
+        openRewardClaimPage();
+      }
+    }
+
+    function openRewardClaimPage() {
+      closeResultModal();
+      document.getElementById("claimAmountTag").textContent = `₹${currentWinAmount}`;
+      const savedProfile = getUserProfile() || {};
+      document.getElementById("winnerNameInput").value = savedProfile.name || "";
+      document.getElementById("winnerMobileInput").value = savedProfile.mobile || "";
+      document.getElementById("winnerUpiInput").value = getSavedWinnerUpi() || "";
+      document.getElementById("rewardClaimPage").classList.add("active");
+    }
+
+    async function submitRewardClaim() {
+      const name = document.getElementById("winnerNameInput").value.trim();
+      const mobile = document.getElementById("winnerMobileInput").value.trim();
+      const upi = document.getElementById("winnerUpiInput").value.trim();
+
+      if (!name) {
+        alert("कृपया अपना पूरा नाम दर्ज करें।");
+        return;
+      }
+      if (!/^\d{10}$/.test(mobile)) {
+        alert("कृपया 10 अंकों का सही मोबाइल नंबर दर्ज करें।");
+        return;
+      }
+      if (!upi || !upi.includes("@") || upi.length < 5) {
+        alert("कृपया सही यूपीआई आईडी दर्ज करें (उदा. name@upi)।");
+        return;
+      }
+
+      const btn = document.getElementById("rewardClaimSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "सबमिट हो रहा है...";
+
+      const profile = { name, mobile };
+      localStorage.setItem("rs_user_profile", JSON.stringify(profile));
+      saveWinnerUpi(upi);
+
+      const payoutData = {
+        amount: currentWinAmount,
+        upi: upi,
+        name: name,
+        mobile: mobile
+      };
+
+      localStorage.removeItem("rs_unclaimed_win");
+      localStorage.setItem("rs_pending_payout", JSON.stringify(payoutData));
+
+      try {
+        await callSheetApi({
+          action: "register",
+          name: name,
+          mobile: mobile,
+          savedUpi: upi,
+          referredBy: localStorage.getItem("rs_referred_by") || ""
+        });
+      } catch (e) {}
+
+      try {
+        await callSheetApi({
+          action: "claim_reward",
+          amount: currentWinAmount,
+          upi: upi,
+          name: name,
+          mobile: mobile
+        });
+      } catch (e) {}
+
+      btn.disabled = false;
+      btn.textContent = "सबमिट करें और इनाम पाएं";
+      document.getElementById("winnerNameInput").value = "";
+      document.getElementById("winnerMobileInput").value = "";
+      document.getElementById("winnerUpiInput").value = "";
+      document.getElementById("rewardClaimPage").classList.remove("active");
+      startPayoutProcessScreen(upi, currentWinAmount);
+    }
+
+    function startPayoutProcessScreen(upi, amount) {
+      document.getElementById("payoutAmountBadge").textContent = `₹${amount}`;
+      document.getElementById("payoutUpiPreview").textContent = maskLastFive(upi);
+      document.getElementById("payoutProcessScreen").classList.add("active");
+
+      clearInterval(payoutPollInterval);
+      const profile = getUserProfile() || {};
+      async function checkPayoutNow() {
+        try {
+          const data = await callSheetApi({
+            action: "payout_status",
+            mobile: profile.mobile || "",
+            upi: upi
+          });
+          if (data && data.status && (data.status.toLowerCase() === "paid" || data.status.toLowerCase() === "approved")) {
+            completeRewardPayout();
+          }
+        } catch (e) {}
+      }
+      checkPayoutNow();
+      payoutPollInterval = setInterval(checkPayoutNow, 4000);
+    }
+
+    function completeRewardPayout() {
+      clearInterval(payoutPollInterval);
+      const pendingPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null");
+      const profile = getUserProfile() || { name: "", mobile: "0000000000" };
+
+      const amount = pendingPayout ? pendingPayout.amount : currentWinAmount;
+      const upi = pendingPayout ? pendingPayout.upi : getSavedWinnerUpi() || "user@upi";
+      const name = pendingPayout && pendingPayout.name ? pendingPayout.name : profile.name;
+      const mobile = pendingPayout && pendingPayout.mobile ? pendingPayout.mobile : profile.mobile;
+
+      lastReceiptWinAmount = amount;
+      localStorage.removeItem("rs_pending_payout");
+      localStorage.removeItem("rs_unclaimed_win");
+
+      document.getElementById("payoutProcessScreen").classList.remove("active");
+
+      document.getElementById("receiptWinAmount").textContent = `₹${amount}`;
+      document.getElementById("receiptName").textContent = name;
+      document.getElementById("receiptMobile").textContent = maskLastFive(mobile);
+      document.getElementById("receiptUpi").textContent = maskLastFive(upi);
+
+      document.getElementById("rewardSuccessScreen").classList.add("active");
+    }
+
+    // 'डैशबोर्ड पर वापस जाएं' दबाने पर जीते हुए यूज़र के लिए कमेंट बॉक्स खुला रहेगा
+    function backToDashboard() {
+      currentWinAmount = 0;
+      setWinnerCommentUnlocked(true);
+      document.getElementById("rewardSuccessScreen").classList.remove("active");
+    }
+  </script>
+</body>
+</html>
