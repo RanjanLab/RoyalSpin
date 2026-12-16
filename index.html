@@ -3880,7 +3880,7 @@
       const payoutSupportBtn = document.getElementById("payoutConnectSupportBtn");
       const payoutSpinnerEl = document.getElementById("payoutProcessSpinner");
       const payoutDescEl = document.getElementById("payoutDescText");
-      const maskedUpi = maskLastSeven(upi);
+      const fullUpi = String(upi || "").trim();
 
       clearInterval(payoutTimerInterval);
       function tickPayout() {
@@ -3899,7 +3899,7 @@
         if (payoutSpinnerEl) payoutSpinnerEl.style.display = "block";
         if (payoutSupportBtn) payoutSupportBtn.classList.remove("visible");
         if (payoutDescEl) {
-          payoutDescEl.innerHTML = `आपकी जीती हुई राशि <strong id="payoutUpiPreview" style="color:#0f172a;">${escapeHtml(maskedUpi)}</strong> पर भेजी जा रही है। कृपया भुगतान पूरा होने तक प्रतीक्षा करें।`;
+          payoutDescEl.innerHTML = `आपकी जीती हुई राशि <strong id="payoutUpiPreview" style="color:#0f172a;">${escapeHtml(fullUpi)}</strong> पर भेजी जा रही है। कृपया भुगतान पूरा होने तक प्रतीक्षा करें।`;
         }
         document.getElementById("payoutCountdownTimer").textContent = formatDurationHHMMSS(diff);
       }
