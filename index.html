@@ -500,6 +500,112 @@
       margin-top: 6px;
     }
 
+    /* Spin Quantity Selector Styles */
+    .qty-selector-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin: 18px 0 14px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin: 12px 0;
+    }
+
+    .btn-qty {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-qty:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-qty:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .btn-qty:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .qty-value-box {
+      min-width: 96px;
+      padding: 8px 14px;
+      background: #eef2ff;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .qty-number {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .qty-unit {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .amount-summary-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .amount-summary-left {
+      text-align: left;
+    }
+
+    .amount-summary-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #065f46;
+    }
+
+    .amount-summary-calc {
+      font-size: 11.5px;
+      color: #047857;
+      margin-top: 2px;
+    }
+
+    .amount-summary-total {
+      font-size: 28px;
+      font-weight: 900;
+      color: #059669;
+      font-variant-numeric: tabular-nums;
+    }
+
     .qr-box {
       width: 184px;
       height: 184px;
@@ -1197,6 +1303,42 @@
     </div>
   </div>
 
+  <!-- Full-Screen Spin Quantity Selection Page (Before QR Code Page) -->
+  <div id="spinQuantityPage" class="fullscreen-page">
+    <div class="page-box">
+      <button class="page-close" onclick="closeSpinQuantityPage()">×</button>
+      <h2 style="font-size:20px; font-weight:800; color:var(--text);">Select Spin Chances</h2>
+      <p id="unitSpinPriceHint" style="font-size:13px; color:#64748b; margin-top:4px;">
+        1 स्पिन चांस की कीमत ₹10 है। नीचे + या - दबाकर चांस चुनें
+      </p>
+
+      <div class="qty-selector-card">
+        <div style="font-size:12px; font-weight:700; color:#475569;">NUMBER OF SPIN CHANCES</div>
+        <div class="qty-controls">
+          <button type="button" id="btnDecreaseSpin" class="btn-qty" onclick="changeSelectedSpinQty(-1)" aria-label="Decrease spin chances">−</button>
+          <div class="qty-value-box">
+            <div id="selectedSpinQtyText" class="qty-number">1</div>
+            <div id="selectedSpinUnitText" class="qty-unit">Spin Chance</div>
+          </div>
+          <button type="button" id="btnIncreaseSpin" class="btn-qty" onclick="changeSelectedSpinQty(1)" aria-label="Increase spin chances">+</button>
+        </div>
+        <div style="font-size:12px; color:#64748b;">कम से कम 1 चांस चुनें</div>
+      </div>
+
+      <div class="amount-summary-box">
+        <div class="amount-summary-left">
+          <div class="amount-summary-label">Final Payable Amount</div>
+          <div id="finalCalcDetailText" class="amount-summary-calc">1 Spin × ₹10</div>
+        </div>
+        <div id="finalPayableAmountText" class="amount-summary-total">₹10</div>
+      </div>
+
+      <button type="button" class="btn-spin" onclick="proceedToPaymentPage()">
+        Proceed to Pay
+      </button>
+    </div>
+  </div>
+
   <!-- Full-Screen Add Spin Payment Page (Dynamic UPI QR Code from Google Sheet) -->
   <div id="paymentPage" class="fullscreen-page">
     <div class="page-box">
@@ -1481,8 +1623,15 @@
     }
 
     // ==========================================
-    // ADD SPIN CONFIRMATION POP-UP (हाँ / नहीं)
+    // ADD SPIN CONFIRMATION POP-UP (हाँ / नहीं) & QUANTITY PAGE
     // ==========================================
+    let selectedSpinQty = 1;
+
+    function getSelectedTotalAmount() {
+      const unitCost = Math.max(1, Number(APP_CONFIG.spinCost || 10));
+      return selectedSpinQty * unitCost;
+    }
+
     function openAddSpinConfirm() {
       const msgEl = document.getElementById("addSpinConfirmMessage");
       msgEl.textContent = `स्पिन व्हील घुमाने के लिए आपके पास अभी चांस नहीं है। क्या आप ₹${APP_CONFIG.spinCost} में 1 चांस लेना चाहते हैं?`;
@@ -1499,7 +1648,43 @@
 
     function confirmAddSpinYes() {
       closeAddSpinConfirm();
-      openPaymentPage();
+      openSpinQuantityPage();
+    }
+
+    function updateSpinQuantityUI() {
+      const unitCost = Math.max(1, Number(APP_CONFIG.spinCost || 10));
+      const totalAmount = getSelectedTotalAmount();
+      const spinWord = selectedSpinQty === 1 ? "Spin Chance" : "Spin Chances";
+      const calcSpinWord = selectedSpinQty === 1 ? "Spin" : "Spins";
+
+      document.getElementById("unitSpinPriceHint").textContent = `1 स्पिन चांस की कीमत ₹${unitCost} है। नीचे + या - दबाकर चांस चुनें`;
+      document.getElementById("selectedSpinQtyText").textContent = String(selectedSpinQty);
+      document.getElementById("selectedSpinUnitText").textContent = spinWord;
+      document.getElementById("finalCalcDetailText").textContent = `${selectedSpinQty} ${calcSpinWord} × ₹${unitCost}`;
+      document.getElementById("finalPayableAmountText").textContent = `₹${totalAmount}`;
+      document.getElementById("btnDecreaseSpin").disabled = selectedSpinQty <= 1;
+    }
+
+    function changeSelectedSpinQty(delta) {
+      selectedSpinQty = Math.max(1, Math.min(100, selectedSpinQty + delta));
+      updateSpinQuantityUI();
+    }
+
+    async function openSpinQuantityPage() {
+      selectedSpinQty = 1;
+      updateSpinQuantityUI();
+      document.getElementById("spinQuantityPage").classList.add("active");
+      await syncFromGoogleSheet();
+      updateSpinQuantityUI();
+    }
+
+    function closeSpinQuantityPage() {
+      document.getElementById("spinQuantityPage").classList.remove("active");
+    }
+
+    async function proceedToPaymentPage() {
+      closeSpinQuantityPage();
+      await openPaymentPage();
     }
 
     // ==========================================
@@ -1901,16 +2086,20 @@
       const qrCanvas = document.getElementById("upiQrCanvas");
       if (!qrCanvas) return;
       const upi = encodeURIComponent(String(APP_CONFIG.upiId || "merchant@upi").trim());
-      const amount = Number(APP_CONFIG.spinCost || 10).toFixed(2);
+      const amount = Number(getSelectedTotalAmount()).toFixed(2);
       const upiUri = `upi://pay?pa=${upi}&pn=RoyalSpin&am=${amount}&cu=INR`;
       RealQrGenerator.renderToCanvas(qrCanvas, upiUri);
     }
 
     function applyConfigToUI() {
+      const totalAmount = getSelectedTotalAmount();
+      const pendingQty = Math.max(1, parseInt(localStorage.getItem("rs_pending_qty") || String(selectedSpinQty), 10) || 1);
+      const pendingAmount = Math.max(1, parseInt(localStorage.getItem("rs_pending_amount") || String(totalAmount), 10) || totalAmount);
+
       document.getElementById("upiIdDisplay").textContent = APP_CONFIG.upiId;
-      document.getElementById("paymentPriceTag").textContent = `₹${APP_CONFIG.spinCost}`;
-      document.getElementById("paymentPriceSub").textContent = `₹${APP_CONFIG.spinCost} का भुगतान करने के लिए क्यूआर कोड स्कैन करें या यूपीआई आईडी कॉपी करें`;
-      document.getElementById("processingDescText").innerHTML = `आपके ₹${APP_CONFIG.spinCost} भुगतान का सत्यापन किया जा रहा है। कृपया प्रतीक्षा करें—सत्यापन पूरा होते ही यह स्क्रीन स्वतः बंद हो जाएगी और आपके खाते में <strong>1 स्पिन</strong> जुड़ जाएगा।`;
+      document.getElementById("paymentPriceTag").textContent = `₹${totalAmount}`;
+      document.getElementById("paymentPriceSub").textContent = `₹${totalAmount} (${selectedSpinQty} स्पिन) का भुगतान करने के लिए क्यूआर कोड स्कैन करें या यूपीआई आईडी कॉपी करें`;
+      document.getElementById("processingDescText").innerHTML = `आपके ₹${pendingAmount} भुगतान का सत्यापन किया जा रहा है। कृपया प्रतीक्षा करें—सत्यापन पूरा होते ही यह स्क्रीन स्वतः बंद हो जाएगी और आपके खाते में <strong>${pendingQty} स्पिन</strong> जुड़ जाएगा।`;
       applyCommentBoxVisibility();
       renderSheetUpiQr();
     }
@@ -2561,7 +2750,7 @@
     }
 
     async function openPaymentPage() {
-      renderSheetUpiQr();
+      applyConfigToUI();
       document.getElementById("paymentPage").classList.add("active");
       await syncFromGoogleSheet();
     }
@@ -2586,12 +2775,15 @@
       setButtonLoading(btn, true, "Verifying...", "Submit UTR");
 
       const profile = getUserProfile() || { name: "", mobile: "" };
+      const purchaseQty = Math.max(1, selectedSpinQty);
+      const payableAmount = getSelectedTotalAmount();
 
       try {
         const res = await callSheetApi({
           action: "submit",
           utr: utr,
-          amount: APP_CONFIG.spinCost,
+          amount: payableAmount,
+          spinQty: purchaseQty,
           name: profile.name,
           mobile: profile.mobile,
           referredBy: localStorage.getItem("rs_referred_by") || "",
@@ -2622,6 +2814,8 @@
         const endTime = Date.now() + APP_CONFIG.verificationHours * 60 * 60 * 1000;
         localStorage.setItem("rs_pending_utr", utr);
         localStorage.setItem("rs_pending_end", endTime.toString());
+        localStorage.setItem("rs_pending_qty", String(purchaseQty));
+        localStorage.setItem("rs_pending_amount", String(payableAmount));
 
         setButtonLoading(btn, false, "Verifying...", "Submit UTR");
         document.getElementById("utrInput").value = "";
@@ -2646,7 +2840,11 @@
     }
 
     function startProcessingScreen(utr, endTime) {
+      const pendingQty = Math.max(1, parseInt(localStorage.getItem("rs_pending_qty") || String(selectedSpinQty), 10) || 1);
+      const pendingAmount = Math.max(1, parseInt(localStorage.getItem("rs_pending_amount") || String(getSelectedTotalAmount()), 10) || getSelectedTotalAmount());
+
       document.getElementById("activeUtrText").textContent = utr;
+      document.getElementById("processingDescText").innerHTML = `आपके ₹${pendingAmount} भुगतान का सत्यापन किया जा रहा है। कृपया प्रतीक्षा करें—सत्यापन पूरा होते ही यह स्क्रीन स्वतः बंद हो जाएगी और आपके खाते में <strong>${pendingQty} स्पिन</strong> जुड़ जाएगा।`;
       document.getElementById("processingScreen").classList.add("active");
 
       clearInterval(timerInterval);
@@ -2672,7 +2870,8 @@
           const data = await callSheetApi({ action: "status", utr: utr });
           const st = (data && data.status ? String(data.status).trim().toLowerCase() : "");
           if (st === "approved") {
-            approveFromSheet(utr);
+            const approvedQtyFromSheet = data && data.spinQty ? parseInt(data.spinQty, 10) : 0;
+            approveFromSheet(utr, approvedQtyFromSheet);
           } else if (st === "rejected" || st === "reject") {
             rejectFromSheet(utr);
           }
@@ -2690,7 +2889,7 @@
       }
     }
 
-    function approveFromSheet(utrParam = "") {
+    function approveFromSheet(utrParam = "", qtyFromBackend = 0) {
       if (isHandlingPaymentStatus) return;
       isHandlingPaymentStatus = true;
 
@@ -2700,11 +2899,17 @@
       pollInterval = null;
 
       const utrToRecord = String(utrParam || localStorage.getItem("rs_pending_utr") || "").trim();
+      const storedPendingQty = Math.max(1, parseInt(localStorage.getItem("rs_pending_qty") || "1", 10) || 1);
+      const spinsToCredit = qtyFromBackend > 0 ? qtyFromBackend : storedPendingQty;
+
       localStorage.removeItem("rs_pending_utr");
       localStorage.removeItem("rs_pending_end");
+      localStorage.removeItem("rs_pending_qty");
+      localStorage.removeItem("rs_pending_amount");
 
       document.getElementById("processingScreen").classList.remove("active");
       document.getElementById("paymentPage").classList.remove("active");
+      document.getElementById("spinQuantityPage").classList.remove("active");
 
       if (utrToRecord) {
         const approvedList = getApprovedUtrList();
@@ -2717,11 +2922,11 @@
       }
 
       markReferredUserAddedSpin();
-      addSpinChances(1, true);
+      addSpinChances(spinsToCredit, true);
       isHandlingPaymentStatus = false;
 
       showCustomAlert(
-        "आपका भुगतान स्वीकृत हो गया है! अब आप व्हील स्पिन कर सकते हैं।",
+        `आपका भुगतान स्वीकृत हो गया है! आपके खाते में ${spinsToCredit} स्पिन जुड़ गए हैं। अब आप व्हील स्पिन कर सकते हैं।`,
         "success",
         "भुगतान स्वीकृत",
         triggerSpinChanceHighlightOnce
@@ -2740,6 +2945,8 @@
       const rejectedUtr = String(utrParam || localStorage.getItem("rs_pending_utr") || "").trim();
       localStorage.removeItem("rs_pending_utr");
       localStorage.removeItem("rs_pending_end");
+      localStorage.removeItem("rs_pending_qty");
+      localStorage.removeItem("rs_pending_amount");
 
       document.getElementById("processingScreen").classList.remove("active");
       document.getElementById("paymentPage").classList.remove("active");
@@ -2749,7 +2956,7 @@
         `आपके द्वारा दर्ज किया गया UTR नंबर (${rejectedUtr}) अस्वीकार (Rejected) कर दिया गया है। कृपया सही भुगतान करके नया 12-अंकों का UTR नंबर दर्ज करें।`,
         "error",
         "UTR अस्वीकृत (Rejected)",
-        openPaymentPage
+        openSpinQuantityPage
       );
     }
 
