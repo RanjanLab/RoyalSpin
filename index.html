@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Royal Spin" />
@@ -385,8 +386,9 @@
 
     .comment-form-box {
       display: none;
-      flex-direction: column;
-      gap: 10px;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 8px;
     }
 
     .comment-form-box.unlocked {
@@ -394,14 +396,16 @@
     }
 
     .comment-form-box textarea {
-      width: 100%;
-      padding: 11px 12px;
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
       font-size: 14px;
       color: var(--text);
       outline: none;
       resize: none;
+      line-height: 1.4;
     }
 
     .comment-form-box textarea:focus {
@@ -409,15 +413,20 @@
     }
 
     .btn-comment {
-      width: 100%;
+      width: auto;
+      flex-shrink: 0;
       background: var(--primary);
       color: #ffffff;
       border: none;
-      padding: 11px 14px;
+      padding: 0 16px;
       border-radius: 12px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
     }
 
     .btn-comment:hover {
@@ -1319,18 +1328,18 @@
       </button>
     </div>
 
-    <!-- Comment Card: Heading & Existing Comments Always Visible; Input Box Controlled by COMMENTS_ENABLED -->
+    <!-- Comment Card: Heading & Existing Comments Always Visible; Input Box + Send Button in One Row -->
     <div id="commentCard" class="comment-card">
       <h2 class="comment-heading">Comments</h2>
       <div id="commentFormBox" class="comment-form-box">
-        <textarea id="commentInput" rows="3" maxlength="250" placeholder="Write your feedback..."></textarea>
+        <textarea id="commentInput" rows="2" maxlength="250" placeholder="Write your feedback..."></textarea>
         <button id="commentSendBtn" class="btn-comment" onclick="submitComment()">Send</button>
       </div>
       <div id="commentList" class="comment-list"></div>
     </div>
   </main>
 
-  <!-- Compact Smooth Top Slide-Down Install Pop-up (Automatically Hidden Once Installed) -->
+  <!-- Compact Smooth Top Slide-Down Install Pop-up (Shows on Open If Not Installed; Auto-Hides Once Installed) -->
   <div id="installPopupOverlay" class="alert-overlay top-popup-overlay">
     <div class="alert-box top-popup-box">
       <div class="compact-sheet-row">
@@ -1343,8 +1352,8 @@
             </svg>
           </div>
           <div>
-            <div class="compact-sheet-title">Install Royal Spin</div>
-            <div id="installGuideText" class="compact-sheet-sub">होम स्क्रीन पर ऐप जोड़ें</div>
+            <div class="compact-sheet-title">Royal Spin</div>
+            <div id="installGuideText" class="compact-sheet-sub">मोबाइल ऐप में इंस्टॉल करें</div>
           </div>
         </div>
         <div class="compact-sheet-actions">
@@ -1622,12 +1631,15 @@
     }
 
     // ==========================================
-    // PWA APP INSTALL & SMOOTH COMPACT TOP POP-UP (ROYAL SPIN)
+    // PWA APP INSTALL & TOP POP-UP ON CHROME OPEN IF NOT INSTALLED (ROYAL SPIN)
     // ==========================================
     let deferredInstallPrompt = null;
+    let triggerPromptWhenReady = false;
 
     function isAppInstalled() {
-      const standaloneMode = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const standaloneMode = window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.navigator.standalone === true;
       const markedInstalled = localStorage.getItem("rs_app_installed") === "1";
       return standaloneMode || markedInstalled;
     }
@@ -1638,21 +1650,76 @@
       }
     }
 
+    function generatePngAppIconDataUrl(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+      bgGrad.addColorStop(0, "#0f172a");
+      bgGrad.addColorStop(1, "#1e3a8a");
+      ctx.fillStyle = bgGrad;
+      roundRectPath(ctx, 0, 0, size, size, Math.round(size * 0.22));
+      ctx.fill();
+
+      const goldGrad = ctx.createLinearGradient(0, size * 0.2, 0, size * 0.65);
+      goldGrad.addColorStop(0, "#fde047");
+      goldGrad.addColorStop(1, "#f59e0b");
+      ctx.fillStyle = goldGrad;
+      ctx.strokeStyle = "#fef9c3";
+      ctx.lineWidth = Math.max(2, size * 0.02);
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(size * 0.2, size * 0.32);
+      ctx.lineTo(size * 0.355, size * 0.45);
+      ctx.lineTo(size * 0.5, size * 0.26);
+      ctx.lineTo(size * 0.645, size * 0.45);
+      ctx.lineTo(size * 0.8, size * 0.32);
+      ctx.lineTo(size * 0.74, size * 0.64);
+      ctx.lineTo(size * 0.26, size * 0.64);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(size * 0.5, size * 0.77, size * 0.11, 0, Math.PI * 2);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fill();
+      ctx.lineWidth = Math.max(2, size * 0.022);
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(size * 0.5, size * 0.77, size * 0.04, 0, Math.PI * 2);
+      ctx.fillStyle = "#0f172a";
+      ctx.fill();
+
+      return canvas.toDataURL("image/png");
+    }
+
     (function initRoyalSpinPWA() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient><linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#bg)"/><path d="M104 166L182 230L256 134L330 230L408 166L380 326H132L104 166Z" fill="url(#gold)" stroke="#fef9c3" stroke-width="10" stroke-linejoin="round"/><circle cx="256" cy="396" r="56" fill="#38bdf8" stroke="#ffffff" stroke-width="12"/><circle cx="256" cy="396" r="20" fill="#0f172a"/></svg>`;
-      const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
+      const icon192 = generatePngAppIconDataUrl(192);
+      const icon512 = generatePngAppIconDataUrl(512);
+      const cleanStartUrl = window.location.href.split("?")[0].split("#")[0] || "./";
 
       const manifest = {
-        name: "Royal Spin — Instant UPI Reward Lucky Draw",
+        name: "Royal Spin",
         short_name: "Royal Spin",
         description: "Spin & Win Instant UPI Cash Rewards on Royal Spin",
-        start_url: location.href,
+        id: cleanStartUrl,
+        start_url: cleanStartUrl,
+        scope: "./",
         display: "standalone",
+        display_override: ["standalone", "fullscreen", "minimal-ui"],
+        orientation: "portrait",
         background_color: "#0f172a",
         theme_color: "#0f172a",
         icons: [
-          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: icon192, sizes: "192x192", type: "image/png", purpose: "maskable" },
+          { src: icon512, sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: icon512, sizes: "512x512", type: "image/png", purpose: "maskable" }
         ]
       };
 
@@ -1660,12 +1727,19 @@
       const manifestEl = document.getElementById("dynamic-manifest");
       if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
 
-      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
         const swCode = `
-          self.addEventListener('install', (e) => self.skipWaiting());
-          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-          self.addEventListener('fetch', (e) => {
-            e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              fetch(event.request).catch(() => caches.match(event.request).then((cached) => cached || new Response('Offline')))
+            );
           });
         `;
         const swBlob = new Blob([swCode], { type: "application/javascript" });
@@ -1678,6 +1752,23 @@
       syncInstallUI();
     })();
 
+    async function launchNativeInstallPrompt() {
+      if (!deferredInstallPrompt || isAppInstalled()) return false;
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      triggerPromptWhenReady = false;
+      closeInstallPopup();
+      try {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          localStorage.setItem("rs_app_installed", "1");
+          syncInstallUI();
+        }
+      } catch (e) {}
+      return true;
+    }
+
     window.addEventListener("beforeinstallprompt", (e) => {
       if (isAppInstalled()) {
         e.preventDefault();
@@ -1685,6 +1776,10 @@
       }
       e.preventDefault();
       deferredInstallPrompt = e;
+      if (triggerPromptWhenReady) {
+        launchNativeInstallPrompt();
+        return;
+      }
       requestAnimationFrame(() => {
         if (!isAppInstalled()) openInstallPopup();
       });
@@ -1692,9 +1787,9 @@
 
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
+      triggerPromptWhenReady = false;
       localStorage.setItem("rs_app_installed", "1");
       syncInstallUI();
-      showCustomAlert("Royal Spin ऐप आपके डिवाइस पर सफलतापूर्वक इंस्टॉल हो गया है!", "success", "इंस्टॉल पूर्ण");
     });
 
     function openInstallPopup() {
@@ -1703,19 +1798,9 @@
         return;
       }
 
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       const guideEl = document.getElementById("installGuideText");
-      const confirmBtn = document.getElementById("btnConfirmInstall");
-
-      if (deferredInstallPrompt) {
-        guideEl.textContent = "होम स्क्रीन पर ऐप इंस्टॉल करें";
-        if (confirmBtn) confirmBtn.style.display = "inline-flex";
-      } else if (isIOS) {
-        guideEl.textContent = "Share (⬆️) > Add to Home Screen";
-        if (confirmBtn) confirmBtn.style.display = "none";
-      } else {
-        guideEl.textContent = "Menu (⋮) > Install app";
-        if (confirmBtn) confirmBtn.style.display = "none";
+      if (guideEl) {
+        guideEl.textContent = "मोबाइल ऐप में इंस्टॉल करें";
       }
 
       requestAnimationFrame(() => {
@@ -1724,6 +1809,7 @@
     }
 
     function closeInstallPopup() {
+      triggerPromptWhenReady = false;
       document.getElementById("installPopupOverlay").classList.remove("active");
     }
 
@@ -1732,24 +1818,14 @@
         syncInstallUI();
         return;
       }
-      if (!deferredInstallPrompt) {
-        closeInstallPopup();
+
+      if (deferredInstallPrompt) {
+        await launchNativeInstallPrompt();
         return;
       }
-      const btn = document.getElementById("btnConfirmInstall");
-      setButtonLoading(btn, true, "Installing...", "Install");
-      try {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice.outcome === "accepted") {
-          localStorage.setItem("rs_app_installed", "1");
-          syncInstallUI();
-        }
-        deferredInstallPrompt = null;
-      } finally {
-        setButtonLoading(btn, false, "Installing...", "Install");
-        closeInstallPopup();
-      }
+
+      triggerPromptWhenReady = true;
+      closeInstallPopup();
     }
 
     // ==========================================
@@ -2333,6 +2409,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         handleAppResumeOrReconnect("visibilitychange");
+        if (!isAppInstalled()) openInstallPopup();
       }
     });
 
@@ -2342,6 +2419,7 @@
 
     window.addEventListener("pageshow", () => {
       handleAppResumeOrReconnect("pageshow");
+      if (!isAppInstalled()) openInstallPopup();
     });
 
     window.addEventListener("online", () => {
@@ -2362,12 +2440,11 @@
     syncFromGoogleSheet();
     startReferralRewardPolling();
 
-    // Auto-show compact top Install Pop-up once per session if not yet installed
-    if (!isAppInstalled() && !sessionStorage.getItem("rs_install_popup_shown")) {
-      sessionStorage.setItem("rs_install_popup_shown", "1");
+    // Show compact top Install Pop-up on Chrome open if not yet installed
+    if (!isAppInstalled()) {
       setTimeout(() => {
         if (!isAppInstalled()) openInstallPopup();
-      }, 900);
+      }, 250);
     }
 
     if (spinCount > 0 && pendingSpinHighlight && !document.getElementById("processingScreen").classList.contains("active")) {
