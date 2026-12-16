@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f8fafc" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Royal Spin" />
   <title>Royal Spin — Instant UPI Reward Lucky Draw</title>
   <link id="dynamic-manifest" rel="manifest" />
@@ -35,6 +35,8 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     /* Sticky Wider Top Header (Never Hides on Scroll) */
@@ -497,7 +499,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding: 18px 16px 24px;
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
       overflow-y: auto;
       z-index: 60;
     }
@@ -749,45 +751,80 @@
       border-color: var(--primary);
     }
 
-    /* Fullscreen Processing Screen */
+    /* Fullscreen Processing Screen (Clean White Theme) */
     .fullscreen-process {
       position: fixed;
       inset: 0;
-      background: #0f172a;
-      color: #ffffff;
+      background: #ffffff;
+      color: var(--text);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
       text-align: center;
       z-index: 100;
+      overflow-y: auto;
     }
 
     .fullscreen-process.active {
       display: flex;
     }
 
+    .process-white-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 30px 22px;
+      width: 100%;
+      max-width: 390px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
     .spinner {
       width: 54px;
       height: 54px;
-      border: 4px solid rgba(255, 255, 255, 0.15);
-      border-top-color: #38bdf8;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--primary);
       border-radius: 50%;
       animation: spin 1s linear infinite;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
 
+    .process-amount-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef2ff;
+      color: var(--primary);
+      border: 1px solid #c7d2fe;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .process-amount-pill.emerald {
+      background: #ecfdf5;
+      color: #059669;
+      border-color: #a7f3d0;
+    }
+
     .timer-box {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #f8fafc;
+      border: 1px solid var(--border);
       padding: 16px 28px;
-      border-radius: 14px;
+      border-radius: 16px;
       margin: 18px 0 0;
+      width: 100%;
     }
 
     .timer-digits {
@@ -795,17 +832,18 @@
       font-weight: 800;
       letter-spacing: 2px;
       font-variant-numeric: tabular-nums;
-      color: #38bdf8;
+      color: var(--primary);
     }
 
     .utr-badge {
-      background: rgba(56, 189, 248, 0.15);
-      color: #7dd3fc;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
       padding: 6px 14px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 18px;
+      font-weight: 700;
+      margin-bottom: 14px;
     }
 
     /* Attractive Full-Screen Reward Receipt / Paid Success Screen */
@@ -953,16 +991,16 @@
       cursor: not-allowed;
     }
 
-    /* Result Modal */
+    /* Vertical Result Modal (Win & Lose Cards) */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.7);
-      backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 18px;
       z-index: 80;
     }
 
@@ -970,22 +1008,171 @@
       display: flex;
     }
 
-    .modal {
+    .modal.vertical-result-card {
       background: #ffffff;
       width: 100%;
-      max-width: 380px;
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      max-width: 315px;
+      min-height: 410px;
+      border-radius: 28px;
+      padding: 32px 24px 26px;
+      box-shadow: 0 24px 52px rgba(15, 23, 42, 0.32);
       position: relative;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      animation: verticalCardEntrance 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes verticalCardEntrance {
+      0% {
+        opacity: 0;
+        transform: scale(0.84) translateY(24px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Win Card Special Glowing Border & Celebration Animation */
+    .modal.vertical-result-card.win-theme {
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 38%, #ffffff 100%);
+      border: 2px solid #10b981;
+      box-shadow: 0 24px 56px rgba(16, 185, 129, 0.35), 0 0 0 6px rgba(16, 185, 129, 0.14);
+    }
+
+    .modal.vertical-result-card.lose-theme {
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 40%, #ffffff 100%);
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .result-visual-wrap {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .result-emoji-badge {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      line-height: 1;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .result-emoji-badge.lose-emoji {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      animation: sadHeadShake 1.8s ease-in-out infinite;
+    }
+
+    @keyframes sadHeadShake {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(2px) rotate(-5deg); }
+      75% { transform: translateY(2px) rotate(5deg); }
+    }
+
+    .result-emoji-badge.win-emoji {
+      background: linear-gradient(135deg, #fef08a, #f59e0b);
+      border: 3px solid #ffffff;
+      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.42);
+      animation: trophyCelebrate 1.4s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+    }
+
+    @keyframes trophyCelebrate {
+      0%, 100% {
+        transform: scale(1) rotate(0deg);
+        box-shadow: 0 12px 28px rgba(245, 158, 11, 0.42), 0 0 0 0 rgba(16, 185, 129, 0.45);
+      }
+      35% {
+        transform: scale(1.14) rotate(-6deg);
+        box-shadow: 0 16px 34px rgba(245, 158, 11, 0.55), 0 0 0 14px rgba(16, 185, 129, 0);
+      }
+      65% {
+        transform: scale(1.1) rotate(6deg);
+      }
+    }
+
+    /* Floating Sparkles & Confetti Inside Win Card */
+    .win-confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+      display: none;
+    }
+
+    .win-theme .win-confetti-layer {
+      display: block;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      top: -12px;
+      opacity: 0.9;
+      animation: confettiFall 2.4s linear infinite;
+    }
+
+    .confetti-piece:nth-child(1) { left: 10%; background: #10b981; animation-delay: 0s; }
+    .confetti-piece:nth-child(2) { left: 24%; background: #f59e0b; border-radius: 50%; animation-delay: 0.4s; }
+    .confetti-piece:nth-child(3) { left: 38%; background: #4f46e5; animation-delay: 0.8s; }
+    .confetti-piece:nth-child(4) { left: 52%; background: #ec4899; border-radius: 50%; animation-delay: 0.2s; }
+    .confetti-piece:nth-child(5) { left: 68%; background: #06b6d4; animation-delay: 0.6s; }
+    .confetti-piece:nth-child(6) { left: 82%; background: #eab308; border-radius: 50%; animation-delay: 1s; }
+    .confetti-piece:nth-child(7) { left: 91%; background: #22c55e; animation-delay: 0.3s; }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-10px) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(420px) rotate(540deg) scale(0.7);
+        opacity: 0;
+      }
     }
 
     .result-amount {
-      font-size: 36px;
-      font-weight: 800;
-      margin: 10px 0;
+      font-size: 38px;
+      font-weight: 900;
+      margin: 6px 0 8px;
       color: var(--primary);
+      line-height: 1.15;
+    }
+
+    .win-theme .result-amount {
+      font-size: 46px;
+      color: #059669;
+      animation: winAmountGlow 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes winAmountGlow {
+      from {
+        transform: scale(1);
+        text-shadow: 0 2px 10px rgba(16, 185, 129, 0.15);
+      }
+      to {
+        transform: scale(1.07);
+        text-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+      }
     }
 
     .btn-reward {
@@ -1033,7 +1220,7 @@
       backdrop-filter: none;
       pointer-events: none;
       align-items: flex-start;
-      padding: 10px 10px 0;
+      padding: calc(10px + env(safe-area-inset-top)) 10px 0;
     }
 
     .top-popup-overlay.active .top-popup-box {
@@ -1446,35 +1633,53 @@
     </div>
   </div>
 
-  <!-- Full-Screen Payment Processing Page -->
+  <!-- Full-Screen Payment Processing Page (White Background + Amount Display) -->
   <div id="processingScreen" class="fullscreen-process">
-    <div id="paymentProcessSpinner" class="spinner"></div>
-    <span class="utr-badge">UTR: <span id="activeUtrText">---</span></span>
-    <h2 style="font-size:24px; font-weight:800;">Payment Verification</h2>
-    <p id="processingDescText" style="max-width:420px; color:#94a3b8; font-size:14px; margin-top:8px; line-height:1.6;">
-      आपके ₹10 भुगतान का सत्यापन किया जा रहा है। कृपया प्रतीक्षा करें—सत्यापन पूरा होते ही यह स्क्रीन स्वतः बंद हो जाएगी और आपके खाते में <strong>1 स्पिन</strong> जुड़ जाएगा।
-    </p>
+    <div class="process-white-card">
+      <div id="paymentProcessSpinner" class="spinner"></div>
+      <div class="process-amount-pill">Amount: <span id="processingAmountText">₹10</span></div>
+      <span class="utr-badge">UTR: <span id="activeUtrText">---</span></span>
+      <h2 style="font-size:22px; font-weight:800; color:var(--text);">Payment Verification</h2>
+      <p id="processingDescText" style="color:#64748b; font-size:13.5px; margin-top:8px; line-height:1.6;">
+        आपके ₹10 भुगतान का सत्यापन किया जा रहा है। कृपया प्रतीक्षा करें—सत्यापन पूरा होते ही यह स्क्रीन स्वतः बंद हो जाएगी और आपके खाते में <strong>1 स्पिन</strong> जुड़ जाएगा।
+      </p>
 
-    <div class="timer-box">
-      <div style="font-size:11px; letter-spacing:0.5px; color:#94a3b8; margin-bottom:4px;">
-        VERIFICATION TIME LEFT
+      <div class="timer-box">
+        <div style="font-size:11px; letter-spacing:0.5px; color:#64748b; font-weight:700; margin-bottom:4px;">
+          VERIFICATION TIME LEFT
+        </div>
+        <div id="countdownTimer" class="timer-digits">00:01:00</div>
       </div>
-      <div id="countdownTimer" class="timer-digits">00:01:00</div>
-    </div>
 
-    <button type="button" id="paymentConnectSupportBtn" class="btn-support-wa" onclick="connectPaymentSupportWhatsApp()">
-      Connect Support
-    </button>
+      <button type="button" id="paymentConnectSupportBtn" class="btn-support-wa" onclick="connectPaymentSupportWhatsApp()">
+        Connect Support
+      </button>
+    </div>
   </div>
 
-  <!-- Result Popup (Shows "Get Reward" when user wins, "Continue" when Try Again) -->
+  <!-- Vertical Result Popup (Sad Emoji on Lose; Celebration Animation on Win) -->
   <div id="resultModal" class="overlay">
-    <div class="modal">
-      <h3 id="resultTitle" style="font-size:20px; font-weight:800;">Better Luck Next Time!</h3>
-      <div id="resultAmount" class="result-amount">Try Again</div>
-      <p id="resultSub" style="font-size:14px; color:#64748b; margin-bottom:18px;">
+    <div id="resultCardBox" class="modal vertical-result-card lose-theme">
+      <div class="win-confetti-layer" aria-hidden="true">
+        <span class="confetti-piece"></span>
+        <span class="confetti-piece"></span>
+        <span class="confetti-piece"></span>
+        <span class="confetti-piece"></span>
+        <span class="confetti-piece"></span>
+        <span class="confetti-piece"></span>
+        <span class="confetti-piece"></span>
+      </div>
+
+      <div class="result-visual-wrap">
+        <div id="resultEmojiBadge" class="result-emoji-badge lose-emoji" aria-hidden="true">😢</div>
+        <h3 id="resultTitle" style="font-size:21px; font-weight:800; color:var(--text);">Better Luck Next Time!</h3>
+        <div id="resultAmount" class="result-amount">Try Again</div>
+      </div>
+
+      <p id="resultSub" style="font-size:14px; color:#64748b; line-height:1.5; margin: 8px 0 18px;">
         अपनी किस्मत आज़माने के लिए फिर से स्पिन करें!
       </p>
+
       <button id="resultActionBtn" class="btn-spin" onclick="closeResultModal()">
         Continue
       </button>
@@ -1511,27 +1716,29 @@
     </div>
   </div>
 
-  <!-- Full-Screen Reward Payment Process Page (24-Hour Default Timer + Connect Support on Expiry) -->
+  <!-- Full-Screen Reward Payment Process Page (White Background + Amount Display + 24-Hour Timer) -->
   <div id="payoutProcessScreen" class="fullscreen-process">
-    <div id="payoutProcessSpinner" class="spinner" style="border-top-color:#10b981;"></div>
-    <span class="utr-badge" style="background:rgba(16,185,129,0.18); color:#6ee7b7;">
-      Reward Amount: <span id="payoutAmountBadge">₹5</span>
-    </span>
-    <h2 style="font-size:24px; font-weight:800;">Reward Payout Processing</h2>
-    <p id="payoutDescText" style="max-width:420px; color:#94a3b8; font-size:14px; margin-top:8px; line-height:1.6;">
-      आपकी जीती हुई राशि <strong id="payoutUpiPreview" style="color:#ffffff;">---</strong> पर भेजी जा रही है। कृपया भुगतान पूरा होने तक प्रतीक्षा करें।
-    </p>
-
-    <div class="timer-box">
-      <div style="font-size:11px; letter-spacing:0.5px; color:#94a3b8; margin-bottom:4px;">
-        PAYOUT TIME LEFT
+    <div class="process-white-card">
+      <div id="payoutProcessSpinner" class="spinner" style="border-top-color:#059669;"></div>
+      <div class="process-amount-pill emerald">
+        Reward Amount: <span id="payoutAmountBadge">₹5</span>
       </div>
-      <div id="payoutCountdownTimer" class="timer-digits" style="color:#34d399;">24:00:00</div>
-    </div>
+      <h2 style="font-size:22px; font-weight:800; color:var(--text);">Reward Payout Processing</h2>
+      <p id="payoutDescText" style="color:#64748b; font-size:13.5px; margin-top:8px; line-height:1.6;">
+        आपकी जीती हुई राशि <strong id="payoutUpiPreview" style="color:#0f172a;">---</strong> पर भेजी जा रही है। कृपया भुगतान पूरा होने तक प्रतीक्षा करें।
+      </p>
 
-    <button type="button" id="payoutConnectSupportBtn" class="btn-support-wa" onclick="connectPayoutSupportWhatsApp()">
-      Connect Support
-    </button>
+      <div class="timer-box">
+        <div style="font-size:11px; letter-spacing:0.5px; color:#64748b; font-weight:700; margin-bottom:4px;">
+          PAYOUT TIME LEFT
+        </div>
+        <div id="payoutCountdownTimer" class="timer-digits" style="color:#059669;">24:00:00</div>
+      </div>
+
+      <button type="button" id="payoutConnectSupportBtn" class="btn-support-wa" onclick="connectPayoutSupportWhatsApp()">
+        Connect Support
+      </button>
+    </div>
   </div>
 
   <!-- Attractive Full-Screen Reward Paid Confirmation Page -->
@@ -1713,8 +1920,8 @@
         display: "standalone",
         display_override: ["standalone", "fullscreen", "minimal-ui"],
         orientation: "portrait",
-        background_color: "#0f172a",
-        theme_color: "#0f172a",
+        background_color: "#f8fafc",
+        theme_color: "#f8fafc",
         icons: [
           { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
           { src: icon192, sizes: "192x192", type: "image/png", purpose: "maskable" },
@@ -2234,7 +2441,7 @@
       const hrs = Math.max(0, Number(APP_CONFIG.verificationHours || 0));
       const mins = Math.max(0, Number(APP_CONFIG.verificationMinutes || 0));
       const totalMs = (hrs * 60 + mins) * 60 * 1000;
-      return totalMs > 0 ? totalMs : 60 * 1000; // Fallback minimum 1 minute if both 0
+      return totalMs > 0 ? totalMs : 60 * 1000;
     }
 
     function formatDurationHHMMSS(ms) {
@@ -2255,7 +2462,6 @@
       { label: "₹50", value: 50, color: "#d97706", text: "#ffffff" }
     ];
 
-    // Default spin count is always 0 unless added via approved payment or earned referral spin
     let spinCount = (() => {
       const storedCount = localStorage.getItem("rs_spin_count");
       if (storedCount !== null) return Math.max(0, parseInt(storedCount, 10) || 0);
@@ -2284,7 +2490,6 @@
     let activePayoutUpi = null;
     let activePayoutAmount = 0;
 
-    // Bind live input draft persistence so minimized/interrupted form inputs never lose typed text
     function bindFormDraftPersistence() {
       const drafts = getFormDrafts();
       const utrEl = document.getElementById("utrInput");
@@ -2313,7 +2518,6 @@
       }
     }
 
-    // Restore exact screen where user left off on reopen / reload / interruption
     function restoreSavedSessionScreen() {
       const savedView = getActiveViewState();
       const pendingUtr = localStorage.getItem("rs_pending_utr");
@@ -2321,7 +2525,6 @@
       const pendingPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null");
       const unclaimedWin = parseInt(localStorage.getItem("rs_unclaimed_win") || "0", 10);
 
-      // Highest priority: Active backend verifications (including expired timers waiting for support)
       if (pendingUtr && pendingEnd > 0) {
         startProcessingScreen(pendingUtr, pendingEnd);
         return;
@@ -2368,7 +2571,6 @@
       }
     }
 
-    // Auto-reload and resume all active processes when app comes back from minimize/background or internet reconnects
     async function handleAppResumeOrReconnect(triggerReason = "resume") {
       const now = Date.now();
       if (isSyncingInProgress && now - lastSyncTimestamp < 1500) {
@@ -2378,21 +2580,16 @@
       lastSyncTimestamp = now;
 
       try {
-        // 1. Refresh config, UPI ID, QR code & comments from Google Sheet
         await syncFromGoogleSheet();
         updateSpinQuantityUI();
-
-        // 2. Refresh referral spin rewards immediately
         await checkReferralRewards();
 
-        // 3. Resume / re-verify pending UTR payment screen if active
         const pendingUtr = localStorage.getItem("rs_pending_utr");
         const pendingEnd = parseInt(localStorage.getItem("rs_pending_end") || "0", 10);
         if (pendingUtr && pendingEnd > 0) {
           startProcessingScreen(pendingUtr, pendingEnd);
         }
 
-        // 4. Resume / re-verify pending reward payout screen if active
         const pendingPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null");
         if (pendingPayout && pendingPayout.amount > 0) {
           currentWinAmount = pendingPayout.amount;
@@ -2405,7 +2602,6 @@
       }
     }
 
-    // Listen for App Maximize / Tab Resume / App Switch Back / Network Reconnect
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         handleAppResumeOrReconnect("visibilitychange");
@@ -2440,7 +2636,6 @@
     syncFromGoogleSheet();
     startReferralRewardPolling();
 
-    // Show compact top Install Pop-up on Chrome open if not yet installed
     if (!isAppInstalled()) {
       setTimeout(() => {
         if (!isAppInstalled()) openInstallPopup();
@@ -2569,6 +2764,7 @@
 
       document.getElementById("paymentPriceTag").textContent = `₹${totalAmount}`;
       document.getElementById("paymentPriceSub").textContent = `₹${totalAmount} (${selectedSpinQty} स्पिन) का भुगतान करने के लिए क्यूआर कोड स्कैन करें या यूपीआई आईडी कॉपी करें`;
+      document.getElementById("processingAmountText").textContent = `₹${pendingAmount}`;
       document.getElementById("processingDescText").innerHTML = `आपके ₹${pendingAmount} भुगतान का सत्यापन किया जा रहा है। कृपया प्रतीक्षा करें—सत्यापन पूरा होते ही यह स्क्रीन स्वतः बंद हो जाएगी और आपके खाते में <strong>${pendingQty} स्पिन</strong> जुड़ जाएगा।`;
 
       if (!localStorage.getItem("rs_pending_utr")) {
@@ -2739,7 +2935,6 @@
           const alreadyCreditedKey = "rs_credited_referral_spins";
           const storedCredited = localStorage.getItem(alreadyCreditedKey);
 
-          // Set baseline only on first check so fresh opens never add spins
           if (storedCredited === null) {
             localStorage.setItem(alreadyCreditedKey, String(totalEarnedFromBackend));
             return;
@@ -2775,7 +2970,6 @@
       }, 8000);
     }
 
-    // Build Professional Message Paragraph + Separate Link Paragraph
     function buildInviteSharePayload() {
       const refLink = getReferralLink();
       const messageParagraph =
@@ -2789,7 +2983,6 @@
       };
     }
 
-    // Header Share Button: Shares Professional Message Paragraph + Separate Link Paragraph (No Spin Granted on Click)
     async function shareAppFromHeader() {
       const { combinedText } = buildInviteSharePayload();
 
@@ -2821,7 +3014,6 @@
       );
     }
 
-    // Compact Winning Receipt Message Paragraph + Separate Link Paragraph
     function buildWinningSharePayload() {
       const refLink = getReferralLink();
       const wonAmt = lastReceiptWinAmount || 5;
@@ -2836,7 +3028,6 @@
       };
     }
 
-    // Capture Winning Receipt Card as a crisp PNG Image File
     async function captureWinningCardPngFile() {
       const cardEl = document.getElementById("receiptCaptureCard");
       if (!cardEl) return null;
@@ -2977,7 +3168,6 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
-    // Winning Share: Shares Winning Photo + Compact Message Paragraph + Separate Link Paragraph
     async function shareWinningWithReferral() {
       const btn = document.getElementById("shareWinBtn");
       const defaultLabel = "Share Winning Photo & Link";
@@ -3293,7 +3483,6 @@
       const payableAmount = getSelectedTotalAmount();
 
       try {
-        // Ensure latest timer duration (Hours + Minutes) is fetched before starting countdown
         await syncFromGoogleSheet();
 
         const res = await callSheetApi({
@@ -3357,6 +3546,7 @@
       const pendingAmount = Math.max(1, parseInt(localStorage.getItem("rs_pending_amount") || String(getSelectedTotalAmount()), 10) || getSelectedTotalAmount());
 
       saveActiveViewState("payment_processing", { selectedQty: pendingQty });
+      document.getElementById("processingAmountText").textContent = `₹${pendingAmount}`;
       document.getElementById("activeUtrText").textContent = utr;
       document.getElementById("processingDescText").innerHTML = `आपके ₹${pendingAmount} भुगतान का सत्यापन किया जा रहा है। कृपया प्रतीक्षा करें—सत्यापन पूरा होते ही यह स्क्रीन स्वतः बंद हो जाएगी और आपके खाते में <strong>${pendingQty} स्पिन</strong> जुड़ जाएगा।`;
       document.getElementById("processingScreen").classList.add("active");
@@ -3503,6 +3693,15 @@
 
     function showWinResult(amount) {
       saveActiveViewState("win_result", { winAmount: amount });
+
+      const cardBox = document.getElementById("resultCardBox");
+      const emojiBadge = document.getElementById("resultEmojiBadge");
+      cardBox.classList.remove("lose-theme");
+      cardBox.classList.add("win-theme");
+      emojiBadge.classList.remove("lose-emoji");
+      emojiBadge.classList.add("win-emoji");
+      emojiBadge.textContent = "🏆";
+
       document.getElementById("resultTitle").textContent = "Congratulations! You Won!";
       document.getElementById("resultAmount").textContent = `₹${amount}`;
       document.getElementById("resultAmount").style.color = "#059669";
@@ -3517,6 +3716,14 @@
     }
 
     function showLoseResult() {
+      const cardBox = document.getElementById("resultCardBox");
+      const emojiBadge = document.getElementById("resultEmojiBadge");
+      cardBox.classList.remove("win-theme");
+      cardBox.classList.add("lose-theme");
+      emojiBadge.classList.remove("win-emoji");
+      emojiBadge.classList.add("lose-emoji");
+      emojiBadge.textContent = "😢";
+
       document.getElementById("resultTitle").textContent = "Better Luck Next Time!";
       document.getElementById("resultAmount").textContent = "Try Again";
       document.getElementById("resultAmount").style.color = "#4f46e5";
@@ -3658,7 +3865,7 @@
         if (payoutSpinnerEl) payoutSpinnerEl.style.display = "block";
         if (payoutSupportBtn) payoutSupportBtn.classList.remove("visible");
         if (payoutDescEl) {
-          payoutDescEl.innerHTML = `आपकी जीती हुई राशि <strong id="payoutUpiPreview" style="color:#ffffff;">${escapeHtml(maskedUpi)}</strong> पर भेजी जा रही है। कृपया भुगतान पूरा होने तक प्रतीक्षा करें।`;
+          payoutDescEl.innerHTML = `आपकी जीती हुई राशि <strong id="payoutUpiPreview" style="color:#0f172a;">${escapeHtml(maskedUpi)}</strong> पर भेजी जा रही है। कृपया भुगतान पूरा होने तक प्रतीक्षा करें।`;
         }
         document.getElementById("payoutCountdownTimer").textContent = formatDurationHHMMSS(diff);
       }
