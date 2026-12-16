@@ -36,13 +36,16 @@
       flex-direction: column;
     }
 
-    /* Wider Top Header (Single Row: Same Royal Spin Logo + Title on Left; Spin Chance & Share on Right) */
+    /* Sticky Wider Top Header (Never Hides on Scroll) */
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
       padding: 15px 18px;
       width: 100%;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
 
     .header-inner {
