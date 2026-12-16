@@ -237,6 +237,90 @@
       background-color: #ffffff;
     }
 
+    /* Shimmer Skeleton Loading Styles */
+    .shimmer-el {
+      background: #f1f5f9;
+      background-image: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 40%, #f1f5f9 80%);
+      background-size: 200% 100%;
+      animation: shimmerWave 1.3s ease-in-out infinite;
+    }
+
+    @keyframes shimmerWave {
+      0% {
+        background-position: 200% 0;
+      }
+      100% {
+        background-position: -200% 0;
+      }
+    }
+
+    .shimmer-wheel-circle {
+      width: 290px;
+      height: 290px;
+      border-radius: 50%;
+      margin-bottom: 24px;
+    }
+
+    .shimmer-btn-bar {
+      width: 100%;
+      height: 50px;
+      border-radius: 14px;
+    }
+
+    .shimmer-heading-bar {
+      width: 110px;
+      height: 20px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+    }
+
+    .shimmer-comment-row {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .shimmer-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .shimmer-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 2px;
+    }
+
+    .shimmer-line-sm {
+      width: 38%;
+      height: 11px;
+      border-radius: 6px;
+    }
+
+    .shimmer-line-lg {
+      width: 92%;
+      height: 12px;
+      border-radius: 6px;
+    }
+
+    .shimmer-line-md {
+      width: 68%;
+      height: 12px;
+      border-radius: 6px;
+    }
+
+    .hidden-until-loaded {
+      display: none !important;
+    }
+
     /* Clean Single Dashboard Card (Only Wheel & Button) */
     .wheel-card {
       background: var(--card);
@@ -1501,7 +1585,7 @@
 </head>
 <body>
 
-  <!-- Top Header (Same Royal Spin Logo + Title on Left; Spin Chance & Share on Right) -->
+  <!-- Top Header (Always Visible) -->
   <header>
     <div class="header-inner">
       <div class="brand-left">
@@ -1526,10 +1610,43 @@
     </div>
   </header>
 
-  <!-- Main Stage: Spin Card at Top + Comment Card Below -->
+  <!-- Main Stage: Shimmer Cards While Loading -> Then Real Spin Card + Comment Card -->
   <main class="main-stage">
-    <!-- Spin Card -->
-    <div class="wheel-card">
+    <!-- Shimmer Skeleton: Spin Wheel Card -->
+    <div id="shimmerWheelCard" class="wheel-card" aria-hidden="true">
+      <div class="shimmer-el shimmer-wheel-circle"></div>
+      <div class="shimmer-el shimmer-btn-bar"></div>
+    </div>
+
+    <!-- Shimmer Skeleton: Comment Card -->
+    <div id="shimmerCommentCard" class="comment-card" aria-hidden="true">
+      <div class="shimmer-el shimmer-heading-bar"></div>
+      <div class="shimmer-comment-row">
+        <div class="shimmer-el shimmer-avatar"></div>
+        <div class="shimmer-lines">
+          <div class="shimmer-el shimmer-line-sm"></div>
+          <div class="shimmer-el shimmer-line-lg"></div>
+          <div class="shimmer-el shimmer-line-md"></div>
+        </div>
+      </div>
+      <div class="shimmer-comment-row">
+        <div class="shimmer-el shimmer-avatar"></div>
+        <div class="shimmer-lines">
+          <div class="shimmer-el shimmer-line-sm"></div>
+          <div class="shimmer-el shimmer-line-lg"></div>
+        </div>
+      </div>
+      <div class="shimmer-comment-row">
+        <div class="shimmer-el shimmer-avatar"></div>
+        <div class="shimmer-lines">
+          <div class="shimmer-el shimmer-line-sm"></div>
+          <div class="shimmer-el shimmer-line-md"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Real Spin Card -->
+    <div id="wheelCard" class="wheel-card hidden-until-loaded">
       <div class="wheel-wrapper">
         <div class="pointer"></div>
         <canvas id="wheelCanvas" width="320" height="320"></canvas>
@@ -1541,8 +1658,8 @@
       </button>
     </div>
 
-    <!-- Comment Card: Heading & Existing Comments Always Visible; Input Box + Send Button in One Row -->
-    <div id="commentCard" class="comment-card">
+    <!-- Real Comment Card: Heading & Existing Comments Always Visible; Input Box + Send Button in One Row -->
+    <div id="commentCard" class="comment-card hidden-until-loaded">
       <h2 class="comment-heading">Comments</h2>
       <div id="commentFormBox" class="comment-form-box">
         <textarea id="commentInput" rows="2" maxlength="250" placeholder="Write your feedback..."></textarea>
@@ -2439,8 +2556,95 @@
     })();
 
     // ==========================================
-    // APP CONFIGURATION (Google Sheet Web App URL - Supports Hours + Minutes Timer)
+    // APP CONFIGURATION (Google Sheet Web App URL - Supports Dynamic Wheel Slices + Comments + Timer)
     // ==========================================
+    const DEFAULT_SEGMENTS = [
+      { label: "₹500", value: 500, color: "#4f46e5", text: "#ffffff" },
+      { label: "Try Again", value: 0, color: "#1e293b", text: "#ffffff" },
+      { label: "₹250", value: 250, color: "#0284c7", text: "#ffffff" },
+      { label: "₹5", value: 5, color: "#10b981", text: "#ffffff" },
+      { label: "₹200", value: 200, color: "#7c3aed", text: "#ffffff" },
+      { label: "₹50", value: 50, color: "#d97706", text: "#ffffff" }
+    ];
+
+    const SLICE_PALETTE = ["#4f46e5", "#1e293b", "#0284c7", "#10b981", "#7c3aed", "#d97706", "#e11d48", "#0d9488"];
+
+    function getDefaultColorForValue(val, idx) {
+      const match = DEFAULT_SEGMENTS.find(s => Number(s.value) === Number(val));
+      if (match) return match.color;
+      return SLICE_PALETTE[idx % SLICE_PALETTE.length];
+    }
+
+    function normalizeSegments(rawList) {
+      if (!Array.isArray(rawList) || rawList.length === 0) return null;
+      const cleaned = rawList
+        .map((item, idx) => {
+          if (item === null || item === undefined) return null;
+          if (typeof item === "number" || typeof item === "string") {
+            const str = String(item).trim();
+            if (!str) return null;
+            const numMatch = str.replace(/[^\d.]/g, "");
+            const val = /try\s*again|better\s*luck|lose|empty/i.test(str) ? 0 : (numMatch ? Number(numMatch) : 0);
+            const label = val === 0 && !/[^\d]/.test(str) ? "Try Again" : (val > 0 && /^\d+(\.\d+)?$/.test(str) ? `₹${val}` : str);
+            return {
+              label,
+              value: val,
+              color: getDefaultColorForValue(val, idx),
+              text: "#ffffff"
+            };
+          }
+          if (typeof item === "object") {
+            const val = Number(item.value !== undefined ? item.value : (item.amount !== undefined ? item.amount : 0)) || 0;
+            const rawLabel = String(item.label || item.name || item.title || "").trim();
+            const label = rawLabel || (val > 0 ? `₹${val}` : "Try Again");
+            const color = String(item.color || item.bg || item.background || "").trim() || getDefaultColorForValue(val, idx);
+            const text = String(item.text || item.textColor || "").trim() || "#ffffff";
+            const seg = { label, value: val, color, text };
+            if (item.chance !== undefined) seg.chance = Math.max(0, Number(item.chance) || 0);
+            else if (item.weight !== undefined) seg.chance = Math.max(0, Number(item.weight) || 0);
+            return seg;
+          }
+          return null;
+        })
+        .filter(Boolean);
+
+      return cleaned.length > 0 ? cleaned : null;
+    }
+
+    function buildSegmentsFromChances(chancesObj) {
+      if (!chancesObj || typeof chancesObj !== "object") return null;
+      const keys = Object.keys(chancesObj).filter(k => String(k).trim() !== "");
+      if (keys.length === 0) return null;
+
+      // Preserve standard wheel order for known values, append any custom values from sheet
+      const preferredOrder = ["500", "0", "250", "5", "200", "50"];
+      const orderedKeys = [
+        ...preferredOrder.filter(k => Object.prototype.hasOwnProperty.call(chancesObj, k)),
+        ...keys.filter(k => !preferredOrder.includes(k))
+      ];
+
+      return orderedKeys.map((key, idx) => {
+        const val = Number(key) || 0;
+        const label = val > 0 ? `₹${val}` : "Try Again";
+        return {
+          label,
+          value: val,
+          color: getDefaultColorForValue(val, idx),
+          text: "#ffffff",
+          chance: Math.max(0, Number(chancesObj[key]) || 0)
+        };
+      });
+    }
+
+    let SEGMENTS = (() => {
+      try {
+        const cached = JSON.parse(localStorage.getItem("rs_cached_segments") || "null");
+        const normalized = normalizeSegments(cached);
+        if (normalized) return normalized;
+      } catch (e) {}
+      return DEFAULT_SEGMENTS.slice();
+    })();
+
     const APP_CONFIG = {
       upiId: localStorage.getItem("rs_cached_upi_id") || "",
       spinCost: Math.max(1, Number(localStorage.getItem("rs_cached_spin_cost") || 10)),
@@ -2477,16 +2681,6 @@
       const secs = String(Math.floor((safeMs % 60000) / 1000)).padStart(2, "0");
       return `${hrs}:${mins}:${secs}`;
     }
-
-    // Wheel Segments: ₹500, Try Again, ₹250, ₹5, ₹200, ₹50
-    const SEGMENTS = [
-      { label: "₹500", value: 500, color: "#4f46e5", text: "#ffffff" },
-      { label: "Try Again", value: 0, color: "#1e293b", text: "#ffffff" },
-      { label: "₹250", value: 250, color: "#0284c7", text: "#ffffff" },
-      { label: "₹5", value: 5, color: "#10b981", text: "#ffffff" },
-      { label: "₹200", value: 200, color: "#7c3aed", text: "#ffffff" },
-      { label: "₹50", value: 50, color: "#d97706", text: "#ffffff" }
-    ];
 
     let spinCount = (() => {
       const storedCount = localStorage.getItem("rs_spin_count");
@@ -2648,7 +2842,10 @@
       handleAppResumeOrReconnect("online");
     });
 
-    // Initial Setup
+    // ==========================================
+    // INITIAL APP OPEN FLOW:
+    // Show Header + Shimmer Cards -> Fetch Wheel Slices & Comments from Google Sheet -> Reveal Real Cards
+    // ==========================================
     getOrCreateDeviceId();
     getOrCreateRefCode();
     captureReferralParam();
@@ -2656,21 +2853,41 @@
     updateSpinChanceBadge();
     applyConfigToUI();
     applyCommentBoxVisibility();
-    drawWheel();
-    restoreSavedSessionScreen();
-    renderComments();
-    syncFromGoogleSheet();
-    startReferralRewardPolling();
 
-    if (!isAppInstalled()) {
-      setTimeout(() => {
-        if (!isAppInstalled()) openInstallPopup();
-      }, 250);
+    async function initAppOnOpen() {
+      const shimmerWheelCard = document.getElementById("shimmerWheelCard");
+      const shimmerCommentCard = document.getElementById("shimmerCommentCard");
+      const wheelCard = document.getElementById("wheelCard");
+      const commentCard = document.getElementById("commentCard");
+
+      try {
+        await syncFromGoogleSheet();
+      } catch (e) {
+      } finally {
+        drawWheel();
+        renderComments();
+
+        if (shimmerWheelCard) shimmerWheelCard.classList.add("hidden-until-loaded");
+        if (shimmerCommentCard) shimmerCommentCard.classList.add("hidden-until-loaded");
+        if (wheelCard) wheelCard.classList.remove("hidden-until-loaded");
+        if (commentCard) commentCard.classList.remove("hidden-until-loaded");
+
+        restoreSavedSessionScreen();
+        startReferralRewardPolling();
+
+        if (!isAppInstalled()) {
+          setTimeout(() => {
+            if (!isAppInstalled()) openInstallPopup();
+          }, 250);
+        }
+
+        if (spinCount > 0 && pendingSpinHighlight && !document.getElementById("processingScreen").classList.contains("active")) {
+          triggerSpinChanceHighlightOnce();
+        }
+      }
     }
 
-    if (spinCount > 0 && pendingSpinHighlight && !document.getElementById("processingScreen").classList.contains("active")) {
-      triggerSpinChanceHighlightOnce();
-    }
+    initAppOnOpen();
 
     function getOrCreateDeviceId() {
       let devId = localStorage.getItem("rs_device_id");
@@ -2831,18 +3048,39 @@
             APP_CONFIG.commentsEnabled = data.config.commentsEnabled;
             localStorage.setItem("rs_comments_enabled", APP_CONFIG.commentsEnabled ? "1" : "0");
           }
-          if (data.config.chances) {
-            APP_CONFIG.chances = {
-              500: Number(data.config.chances["500"] || 0),
-              250: Number(data.config.chances["250"] || 0),
-              200: Number(data.config.chances["200"] || 0),
-              50: Number(data.config.chances["50"] || 0),
-              5: Number(data.config.chances["5"] || 0),
-              0: Number(data.config.chances["0"] || 0)
-            };
+
+          // Load chances from Google Sheet dynamically
+          if (data.config.chances && typeof data.config.chances === "object") {
+            const dynamicChances = {};
+            Object.keys(data.config.chances).forEach(k => {
+              dynamicChances[String(k)] = Math.max(0, Number(data.config.chances[k]) || 0);
+            });
+            APP_CONFIG.chances = dynamicChances;
             localStorage.setItem("rs_cached_chances", JSON.stringify(APP_CONFIG.chances));
           }
+
+          // Load Spin Wheel slices from Google Sheet (supports segments / slices / wheelSlices or chances keys)
+          const rawSheetSlices =
+            data.config.segments ||
+            data.config.slices ||
+            data.config.wheelSlices ||
+            data.segments ||
+            data.slices ||
+            data.wheelSlices;
+
+          const parsedSlices = normalizeSegments(rawSheetSlices) || buildSegmentsFromChances(data.config.chances);
+          if (parsedSlices && parsedSlices.length > 0) {
+            SEGMENTS = parsedSlices;
+            localStorage.setItem("rs_cached_segments", JSON.stringify(SEGMENTS));
+          }
+        } else if (data && (data.segments || data.slices || data.wheelSlices)) {
+          const parsedTopSlices = normalizeSegments(data.segments || data.slices || data.wheelSlices);
+          if (parsedTopSlices && parsedTopSlices.length > 0) {
+            SEGMENTS = parsedTopSlices;
+            localStorage.setItem("rs_cached_segments", JSON.stringify(SEGMENTS));
+          }
         }
+
         if (data && Array.isArray(data.comments)) {
           localStorage.setItem("rs_comments_list", JSON.stringify(data.comments));
           renderComments();
@@ -2851,18 +3089,17 @@
       } finally {
         isFetchingUpiConfig = false;
         applyConfigToUI();
+        drawWheel();
       }
     }
 
     function pickWeightedTargetValue() {
-      const entries = [
-        { value: 500, weight: Math.max(0, Number(APP_CONFIG.chances[500] || 0)) },
-        { value: 250, weight: Math.max(0, Number(APP_CONFIG.chances[250] || 0)) },
-        { value: 200, weight: Math.max(0, Number(APP_CONFIG.chances[200] || 0)) },
-        { value: 50, weight: Math.max(0, Number(APP_CONFIG.chances[50] || 0)) },
-        { value: 5, weight: Math.max(0, Number(APP_CONFIG.chances[5] || 0)) },
-        { value: 0, weight: Math.max(0, Number(APP_CONFIG.chances[0] || 0)) }
-      ];
+      const entries = SEGMENTS.map(seg => {
+        const weight = seg.chance !== undefined
+          ? Math.max(0, Number(seg.chance) || 0)
+          : Math.max(0, Number(APP_CONFIG.chances[String(seg.value)] || 0));
+        return { value: Number(seg.value) || 0, weight };
+      });
 
       const totalWeight = entries.reduce((sum, item) => sum + item.weight, 0);
       if (totalWeight <= 0) return 0;
@@ -3260,6 +3497,7 @@
 
     function drawWheel() {
       const canvas = document.getElementById("wheelCanvas");
+      if (!canvas || !Array.isArray(SEGMENTS) || SEGMENTS.length === 0) return;
       const ctx = canvas.getContext("2d");
       const cx = canvas.width / 2;
       const cy = canvas.height / 2;
@@ -3284,7 +3522,7 @@
         ctx.translate(cx, cy);
         ctx.rotate(angle + arc / 2);
         ctx.textAlign = "right";
-        ctx.fillStyle = seg.text;
+        ctx.fillStyle = seg.text || "#ffffff";
         ctx.font = seg.label.length > 6 ? "bold 13px sans-serif" : "bold 18px sans-serif";
         ctx.fillText(seg.label, radius - 20, 6);
         ctx.restore();
@@ -3394,9 +3632,12 @@
       document.getElementById("spinBtn").disabled = true;
 
       const targetValue = pickWeightedTargetValue();
-      const matchingIndices = SEGMENTS
-        .map((s, idx) => (s.value === targetValue ? idx : -1))
+      let matchingIndices = SEGMENTS
+        .map((s, idx) => (Number(s.value) === Number(targetValue) ? idx : -1))
         .filter(idx => idx !== -1);
+      if (matchingIndices.length === 0) {
+        matchingIndices = [0];
+      }
       const chosenIndex = matchingIndices[Math.floor(Math.random() * matchingIndices.length)];
 
       const sliceDeg = 360 / SEGMENTS.length;
