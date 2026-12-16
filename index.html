@@ -617,12 +617,36 @@
       align-items: center;
       justify-content: center;
       background: #ffffff;
+      position: relative;
     }
 
     .qr-box canvas {
       width: 100% !important;
       height: 100% !important;
       display: block;
+    }
+
+    .qr-loader-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .qr-spinner {
+      width: 38px;
+      height: 38px;
+      border: 3.5px solid #e2e8f0;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .qr-loader-text {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
     }
 
     .upi-row {
@@ -635,6 +659,13 @@
       margin-bottom: 16px;
       font-size: 13px;
       font-weight: 600;
+      gap: 8px;
+    }
+
+    .upi-row span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .btn-copy {
@@ -645,6 +676,12 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-copy:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .input-group {
@@ -1339,7 +1376,7 @@
     </div>
   </div>
 
-  <!-- Full-Screen Add Spin Payment Page (Dynamic UPI QR Code from Google Sheet) -->
+  <!-- Full-Screen Add Spin Payment Page (Dynamic UPI QR Code from Google Sheet with Loading Spinner) -->
   <div id="paymentPage" class="fullscreen-page">
     <div class="page-box">
       <button class="page-close" onclick="closePaymentPage()">×</button>
@@ -1347,12 +1384,16 @@
       <p id="paymentPriceSub" style="font-size:13px; color:#64748b; margin-top:4px;">₹10 का भुगतान करने के लिए क्यूआर कोड स्कैन करें या यूपीआई आईडी कॉपी करें</p>
 
       <div class="qr-box">
-        <canvas id="upiQrCanvas" width="220" height="220"></canvas>
+        <div id="qrLoaderWrap" class="qr-loader-wrap">
+          <div class="qr-spinner"></div>
+          <div class="qr-loader-text">Loading QR...</div>
+        </div>
+        <canvas id="upiQrCanvas" width="220" height="220" style="display:none;"></canvas>
       </div>
 
       <div class="upi-row">
-        <span id="upiIdDisplay">merchant@upi</span>
-        <button class="btn-copy" onclick="copyUpi()">Copy UPI</button>
+        <span id="upiIdDisplay">Fetching UPI...</span>
+        <button id="copyUpiBtn" class="btn-copy" onclick="copyUpi()" disabled>Copy UPI</button>
       </div>
 
       <div class="input-group">
@@ -1623,9 +1664,53 @@
     }
 
     // ==========================================
+    // RESUME / SESSION STATE PERSISTENCE (RESTORE EXACT SCREEN ON REOPEN / MINIMIZE / ERROR)
+    // ==========================================
+    const VIEW_STATE_KEY = "rs_active_view_state";
+    const DRAFT_STATE_KEY = "rs_form_drafts";
+
+    function saveActiveViewState(screenName, extra = {}) {
+      try {
+        const current = getActiveViewState() || {};
+        const merged = {
+          screen: screenName || "dashboard",
+          selectedQty: Math.max(1, parseInt(extra.selectedQty !== undefined ? extra.selectedQty : (selectedSpinQty || 1), 10) || 1),
+          winAmount: Math.max(0, parseInt(extra.winAmount !== undefined ? extra.winAmount : (currentWinAmount || 0), 10) || 0),
+          receiptData: extra.receiptData !== undefined ? extra.receiptData : (current.receiptData || null),
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(VIEW_STATE_KEY, JSON.stringify(merged));
+      } catch (e) {}
+    }
+
+    function getActiveViewState() {
+      try {
+        return JSON.parse(localStorage.getItem(VIEW_STATE_KEY) || "null");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveFormDrafts(partial = {}) {
+      try {
+        const existing = getFormDrafts();
+        const updated = Object.assign({}, existing, partial);
+        localStorage.setItem(DRAFT_STATE_KEY, JSON.stringify(updated));
+      } catch (e) {}
+    }
+
+    function getFormDrafts() {
+      try {
+        return JSON.parse(localStorage.getItem(DRAFT_STATE_KEY) || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    // ==========================================
     // ADD SPIN CONFIRMATION POP-UP (हाँ / नहीं) & QUANTITY PAGE
     // ==========================================
-    let selectedSpinQty = 1;
+    let selectedSpinQty = Math.max(1, parseInt((getActiveViewState() && getActiveViewState().selectedQty) || "1", 10) || 1);
 
     function getSelectedTotalAmount() {
       const unitCost = Math.max(1, Number(APP_CONFIG.spinCost || 10));
@@ -1648,7 +1733,7 @@
 
     function confirmAddSpinYes() {
       closeAddSpinConfirm();
-      openSpinQuantityPage();
+      openSpinQuantityPage(true);
     }
 
     function updateSpinQuantityUI() {
@@ -1667,11 +1752,15 @@
 
     function changeSelectedSpinQty(delta) {
       selectedSpinQty = Math.max(1, Math.min(100, selectedSpinQty + delta));
+      saveActiveViewState("spin_quantity", { selectedQty: selectedSpinQty });
       updateSpinQuantityUI();
     }
 
-    async function openSpinQuantityPage() {
-      selectedSpinQty = 1;
+    async function openSpinQuantityPage(resetQty = false) {
+      if (resetQty) {
+        selectedSpinQty = 1;
+      }
+      saveActiveViewState("spin_quantity", { selectedQty: selectedSpinQty });
       updateSpinQuantityUI();
       document.getElementById("spinQuantityPage").classList.add("active");
       await syncFromGoogleSheet();
@@ -1680,10 +1769,11 @@
 
     function closeSpinQuantityPage() {
       document.getElementById("spinQuantityPage").classList.remove("active");
+      saveActiveViewState("dashboard");
     }
 
     async function proceedToPaymentPage() {
-      closeSpinQuantityPage();
+      document.getElementById("spinQuantityPage").classList.remove("active");
       await openPaymentPage();
     }
 
@@ -1951,21 +2041,20 @@
     })();
 
     // ==========================================
-    // APP CONFIGURATION (Google Sheet Web App URL)
+    // APP CONFIGURATION (Google Sheet Web App URL - No Hardcoded UPI ID)
     // ==========================================
     const APP_CONFIG = {
-      upiId: "merchant@upi",
-      spinCost: 10,
-      verificationHours: 12,
+      upiId: localStorage.getItem("rs_cached_upi_id") || "",
+      spinCost: Math.max(1, Number(localStorage.getItem("rs_cached_spin_cost") || 10)),
+      verificationHours: Math.max(1, Number(localStorage.getItem("rs_cached_ver_hours") || 12)),
       commentsEnabled: localStorage.getItem("rs_comments_enabled") !== "0",
-      chances: {
-        500: 0,
-        250: 0,
-        200: 0,
-        50: 0,
-        5: 2,
-        0: 98
-      },
+      chances: (() => {
+        try {
+          const savedChances = JSON.parse(localStorage.getItem("rs_cached_chances") || "null");
+          if (savedChances) return savedChances;
+        } catch (e) {}
+        return { 500: 0, 250: 0, 200: 0, 50: 0, 5: 2, 0: 98 };
+      })(),
       googleScriptUrl: "https://script.google.com/macros/s/AKfycbw-cCNAO61FxsMhqeKadt3RNWfxHXDdN-lUuVPyrDmygOsiBmpTFw1cum6DZzFWlBTp/exec"
     };
 
@@ -1987,6 +2076,9 @@
     })();
     let pendingSpinHighlight = localStorage.getItem("rs_spin_highlight_pending") === "1";
     let isWinnerUnlockedComment = localStorage.getItem("rs_winner_comment_unlocked") === "1";
+    let isFetchingUpiConfig = false;
+    let isSyncingInProgress = false;
+    let lastSyncTimestamp = 0;
     let currentWinAmount = 0;
     let lastReceiptWinAmount = 5;
     let lastReceiptWinnerName = "---";
@@ -1999,17 +2091,159 @@
     let pollInterval = null;
     let payoutPollInterval = null;
     let referralPollInterval = null;
+    let activePendingUtr = null;
+    let activePendingEndTime = 0;
+    let activePayoutUpi = null;
+    let activePayoutAmount = 0;
+
+    // Bind live input draft persistence so minimized/interrupted form inputs never lose typed text
+    function bindFormDraftPersistence() {
+      const drafts = getFormDrafts();
+      const utrEl = document.getElementById("utrInput");
+      const nameEl = document.getElementById("winnerNameInput");
+      const mobileEl = document.getElementById("winnerMobileInput");
+      const upiEl = document.getElementById("winnerUpiInput");
+      const commentEl = document.getElementById("commentInput");
+
+      if (utrEl && drafts.utr) utrEl.value = drafts.utr;
+      if (commentEl && drafts.comment) commentEl.value = drafts.comment;
+
+      if (utrEl) {
+        utrEl.addEventListener("input", () => saveFormDrafts({ utr: utrEl.value }));
+      }
+      if (nameEl) {
+        nameEl.addEventListener("input", () => saveFormDrafts({ winnerName: nameEl.value }));
+      }
+      if (mobileEl) {
+        mobileEl.addEventListener("input", () => saveFormDrafts({ winnerMobile: mobileEl.value }));
+      }
+      if (upiEl) {
+        upiEl.addEventListener("input", () => saveFormDrafts({ winnerUpi: upiEl.value }));
+      }
+      if (commentEl) {
+        commentEl.addEventListener("input", () => saveFormDrafts({ comment: commentEl.value }));
+      }
+    }
+
+    // Restore exact screen where user left off on reopen / reload / interruption
+    function restoreSavedSessionScreen() {
+      const savedView = getActiveViewState();
+      const pendingUtr = localStorage.getItem("rs_pending_utr");
+      const pendingEnd = parseInt(localStorage.getItem("rs_pending_end") || "0", 10);
+      const pendingPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null");
+      const unclaimedWin = parseInt(localStorage.getItem("rs_unclaimed_win") || "0", 10);
+
+      // Highest priority: Active backend verifications
+      if (pendingUtr && pendingEnd > Date.now()) {
+        startProcessingScreen(pendingUtr, pendingEnd);
+        return;
+      }
+
+      if (pendingPayout && pendingPayout.amount > 0) {
+        currentWinAmount = pendingPayout.amount;
+        startPayoutProcessScreen(pendingPayout.upi, pendingPayout.amount);
+        return;
+      }
+
+      if (unclaimedWin > 0) {
+        currentWinAmount = unclaimedWin;
+        if (savedView && savedView.screen === "win_result") {
+          showWinResult(unclaimedWin);
+        } else {
+          openRewardClaimPage();
+        }
+        return;
+      }
+
+      if (!savedView || !savedView.screen || savedView.screen === "dashboard") {
+        return;
+      }
+
+      if (savedView.screen === "spin_quantity") {
+        selectedSpinQty = Math.max(1, parseInt(savedView.selectedQty || "1", 10) || 1);
+        openSpinQuantityPage(false);
+      } else if (savedView.screen === "payment_qr") {
+        selectedSpinQty = Math.max(1, parseInt(savedView.selectedQty || "1", 10) || 1);
+        openPaymentPage();
+      } else if (savedView.screen === "reward_receipt" && savedView.receiptData) {
+        const r = savedView.receiptData;
+        lastReceiptWinAmount = r.amount || 5;
+        lastReceiptWinnerName = r.name || "---";
+        lastReceiptMobile = r.mobile || "*****00000";
+        lastReceiptUpi = r.upi || "*****@upi";
+        document.getElementById("receiptWinAmount").textContent = `₹${lastReceiptWinAmount}`;
+        document.getElementById("receiptName").textContent = lastReceiptWinnerName;
+        document.getElementById("receiptMobile").textContent = lastReceiptMobile;
+        document.getElementById("receiptUpi").textContent = lastReceiptUpi;
+        document.getElementById("rewardSuccessScreen").classList.add("active");
+      }
+    }
+
+    // Auto-reload and resume all active processes when app comes back from minimize/background or internet reconnects
+    async function handleAppResumeOrReconnect(triggerReason = "resume") {
+      const now = Date.now();
+      if (isSyncingInProgress && now - lastSyncTimestamp < 1500) {
+        return;
+      }
+      isSyncingInProgress = true;
+      lastSyncTimestamp = now;
+
+      try {
+        // 1. Refresh config, UPI ID, QR code & comments from Google Sheet
+        await syncFromGoogleSheet();
+        updateSpinQuantityUI();
+
+        // 2. Refresh referral spin rewards immediately
+        await checkReferralRewards();
+
+        // 3. Resume / re-verify pending UTR payment screen if active
+        const pendingUtr = localStorage.getItem("rs_pending_utr");
+        const pendingEnd = parseInt(localStorage.getItem("rs_pending_end") || "0", 10);
+        if (pendingUtr && pendingEnd > Date.now()) {
+          startProcessingScreen(pendingUtr, pendingEnd);
+        }
+
+        // 4. Resume / re-verify pending reward payout screen if active
+        const pendingPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null");
+        if (pendingPayout && pendingPayout.amount > 0) {
+          currentWinAmount = pendingPayout.amount;
+          startPayoutProcessScreen(pendingPayout.upi, pendingPayout.amount);
+        }
+      } catch (e) {
+      } finally {
+        isSyncingInProgress = false;
+      }
+    }
+
+    // Listen for App Maximize / Tab Resume / App Switch Back / Network Reconnect
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        handleAppResumeOrReconnect("visibilitychange");
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      handleAppResumeOrReconnect("focus");
+    });
+
+    window.addEventListener("pageshow", () => {
+      handleAppResumeOrReconnect("pageshow");
+    });
+
+    window.addEventListener("online", () => {
+      handleAppResumeOrReconnect("online");
+    });
 
     // Initial Setup
     getOrCreateDeviceId();
     getOrCreateRefCode();
     captureReferralParam();
+    bindFormDraftPersistence();
     updateSpinChanceBadge();
     applyConfigToUI();
     applyCommentBoxVisibility();
     drawWheel();
-    checkPendingVerification();
-    checkPendingRewardClaim();
+    restoreSavedSessionScreen();
     renderComments();
     syncFromGoogleSheet();
     startReferralRewardPolling();
@@ -2078,17 +2312,63 @@
         url.searchParams.set(key, String(paramsObj[key]));
       });
       url.searchParams.set("_t", Date.now().toString());
-      const res = await fetch(url.toString(), { method: "GET" });
-      return await res.json();
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
+      try {
+        const res = await fetch(url.toString(), {
+          method: "GET",
+          cache: "no-store",
+          signal: controller ? controller.signal : undefined
+        });
+        return await res.json();
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+      }
+    }
+
+    function setQrLoadingState(isLoading, statusLabel = "Loading QR...") {
+      const loaderWrap = document.getElementById("qrLoaderWrap");
+      const loaderText = loaderWrap ? loaderWrap.querySelector(".qr-loader-text") : null;
+      const qrCanvas = document.getElementById("upiQrCanvas");
+      const upiDisplay = document.getElementById("upiIdDisplay");
+      const copyBtn = document.getElementById("copyUpiBtn");
+
+      if (isLoading) {
+        if (loaderWrap) loaderWrap.style.display = "flex";
+        if (loaderText) loaderText.textContent = statusLabel;
+        if (qrCanvas) qrCanvas.style.display = "none";
+        if (upiDisplay) upiDisplay.textContent = "Fetching UPI...";
+        if (copyBtn) copyBtn.disabled = true;
+      } else {
+        const cleanUpi = String(APP_CONFIG.upiId || "").trim();
+        if (cleanUpi) {
+          if (loaderWrap) loaderWrap.style.display = "none";
+          if (qrCanvas) qrCanvas.style.display = "block";
+          if (upiDisplay) upiDisplay.textContent = cleanUpi;
+          if (copyBtn) copyBtn.disabled = false;
+        } else {
+          if (loaderWrap) loaderWrap.style.display = "flex";
+          if (loaderText) loaderText.textContent = "Retrying QR...";
+          if (qrCanvas) qrCanvas.style.display = "none";
+          if (upiDisplay) upiDisplay.textContent = "Fetching UPI...";
+          if (copyBtn) copyBtn.disabled = true;
+        }
+      }
     }
 
     function renderSheetUpiQr() {
       const qrCanvas = document.getElementById("upiQrCanvas");
       if (!qrCanvas) return;
-      const upi = encodeURIComponent(String(APP_CONFIG.upiId || "merchant@upi").trim());
+      const rawUpi = String(APP_CONFIG.upiId || "").trim();
+      if (!rawUpi) {
+        setQrLoadingState(true, isFetchingUpiConfig ? "Loading QR..." : "Retrying QR...");
+        return;
+      }
+      const upi = encodeURIComponent(rawUpi);
       const amount = Number(getSelectedTotalAmount()).toFixed(2);
       const upiUri = `upi://pay?pa=${upi}&pn=RoyalSpin&am=${amount}&cu=INR`;
       RealQrGenerator.renderToCanvas(qrCanvas, upiUri);
+      setQrLoadingState(false);
     }
 
     function applyConfigToUI() {
@@ -2096,7 +2376,6 @@
       const pendingQty = Math.max(1, parseInt(localStorage.getItem("rs_pending_qty") || String(selectedSpinQty), 10) || 1);
       const pendingAmount = Math.max(1, parseInt(localStorage.getItem("rs_pending_amount") || String(totalAmount), 10) || totalAmount);
 
-      document.getElementById("upiIdDisplay").textContent = APP_CONFIG.upiId;
       document.getElementById("paymentPriceTag").textContent = `₹${totalAmount}`;
       document.getElementById("paymentPriceSub").textContent = `₹${totalAmount} (${selectedSpinQty} स्पिन) का भुगतान करने के लिए क्यूआर कोड स्कैन करें या यूपीआई आईडी कॉपी करें`;
       document.getElementById("processingDescText").innerHTML = `आपके ₹${pendingAmount} भुगतान का सत्यापन किया जा रहा है। कृपया प्रतीक्षा करें—सत्यापन पूरा होते ही यह स्क्रीन स्वतः बंद हो जाएगी और आपके खाते में <strong>${pendingQty} स्पिन</strong> जुड़ जाएगा।`;
@@ -2105,12 +2384,23 @@
     }
 
     async function syncFromGoogleSheet() {
+      isFetchingUpiConfig = true;
+      if (!String(APP_CONFIG.upiId || "").trim()) {
+        setQrLoadingState(true, "Loading QR...");
+      }
       try {
         const data = await callSheetApi({ action: "config" });
         if (data && data.ok && data.config) {
-          APP_CONFIG.upiId = data.config.upiId || APP_CONFIG.upiId;
-          APP_CONFIG.spinCost = Number(data.config.spinCost || APP_CONFIG.spinCost);
-          APP_CONFIG.verificationHours = Number(data.config.verificationHours || APP_CONFIG.verificationHours);
+          const fetchedUpi = String(data.config.upiId || "").trim();
+          if (fetchedUpi) {
+            APP_CONFIG.upiId = fetchedUpi;
+            localStorage.setItem("rs_cached_upi_id", fetchedUpi);
+          }
+          APP_CONFIG.spinCost = Math.max(1, Number(data.config.spinCost || APP_CONFIG.spinCost));
+          APP_CONFIG.verificationHours = Math.max(1, Number(data.config.verificationHours || APP_CONFIG.verificationHours));
+          localStorage.setItem("rs_cached_spin_cost", String(APP_CONFIG.spinCost));
+          localStorage.setItem("rs_cached_ver_hours", String(APP_CONFIG.verificationHours));
+
           if (typeof data.config.commentsEnabled === "boolean") {
             APP_CONFIG.commentsEnabled = data.config.commentsEnabled;
             localStorage.setItem("rs_comments_enabled", APP_CONFIG.commentsEnabled ? "1" : "0");
@@ -2124,14 +2414,18 @@
               5: Number(data.config.chances["5"] || 0),
               0: Number(data.config.chances["0"] || 0)
             };
+            localStorage.setItem("rs_cached_chances", JSON.stringify(APP_CONFIG.chances));
           }
-          applyConfigToUI();
         }
         if (data && Array.isArray(data.comments)) {
           localStorage.setItem("rs_comments_list", JSON.stringify(data.comments));
           renderComments();
         }
-      } catch (e) {}
+      } catch (e) {
+      } finally {
+        isFetchingUpiConfig = false;
+        applyConfigToUI();
+      }
     }
 
     function pickWeightedTargetValue() {
@@ -2270,7 +2564,11 @@
     function startReferralRewardPolling() {
       checkReferralRewards();
       clearInterval(referralPollInterval);
-      referralPollInterval = setInterval(checkReferralRewards, 8000);
+      referralPollInterval = setInterval(() => {
+        if (document.visibilityState === "visible") {
+          checkReferralRewards();
+        }
+      }, 8000);
     }
 
     // Build Professional Message Paragraph + Separate Link Paragraph
@@ -2681,8 +2979,10 @@
         if (targetValue > 0) {
           currentWinAmount = targetValue;
           localStorage.setItem("rs_unclaimed_win", String(targetValue));
+          saveActiveViewState("win_result", { winAmount: targetValue });
           showWinResult(targetValue);
         } else {
+          saveActiveViewState("dashboard");
           showLoseResult();
         }
       }, 4600);
@@ -2733,6 +3033,7 @@
         }
 
         input.value = "";
+        saveFormDrafts({ comment: "" });
         await syncFromGoogleSheet();
         showCustomAlert("आपकी राय सफलतापूर्वक सबमिट हो गई है!", "success", "धन्यवाद");
       } catch (e) {
@@ -2743,6 +3044,7 @@
           renderComments();
         }
         input.value = "";
+        saveFormDrafts({ comment: "" });
       }
 
       btn.disabled = false;
@@ -2750,6 +3052,8 @@
     }
 
     async function openPaymentPage() {
+      saveActiveViewState("payment_qr", { selectedQty: selectedSpinQty });
+      setQrLoadingState(true, "Loading QR...");
       applyConfigToUI();
       document.getElementById("paymentPage").classList.add("active");
       await syncFromGoogleSheet();
@@ -2757,11 +3061,17 @@
 
     function closePaymentPage() {
       document.getElementById("paymentPage").classList.remove("active");
+      saveActiveViewState("dashboard");
     }
 
     function copyUpi() {
-      navigator.clipboard.writeText(APP_CONFIG.upiId);
-      showCustomAlert("यूपीआई आईडी कॉपी हो गई है: " + APP_CONFIG.upiId, "success", "कॉपी हो गया");
+      const cleanUpi = String(APP_CONFIG.upiId || "").trim();
+      if (!cleanUpi) {
+        showCustomAlert("यूपीआई आईडी अभी लोड हो रही है, कृपया प्रतीक्षा करें।", "warning", "प्रतीक्षा करें");
+        return;
+      }
+      navigator.clipboard.writeText(cleanUpi);
+      showCustomAlert("यूपीआई आईडी कॉपी हो गई है: " + cleanUpi, "success", "कॉपी हो गया");
     }
 
     async function submitUtr() {
@@ -2816,6 +3126,8 @@
         localStorage.setItem("rs_pending_end", endTime.toString());
         localStorage.setItem("rs_pending_qty", String(purchaseQty));
         localStorage.setItem("rs_pending_amount", String(payableAmount));
+        saveFormDrafts({ utr: "" });
+        saveActiveViewState("payment_processing", { selectedQty: purchaseQty });
 
         setButtonLoading(btn, false, "Verifying...", "Submit UTR");
         document.getElementById("utrInput").value = "";
@@ -2831,18 +3143,13 @@
       }
     }
 
-    function checkPendingVerification() {
-      const utr = localStorage.getItem("rs_pending_utr");
-      const endTime = parseInt(localStorage.getItem("rs_pending_end") || "0", 10);
-      if (utr && endTime > Date.now()) {
-        startProcessingScreen(utr, endTime);
-      }
-    }
-
     function startProcessingScreen(utr, endTime) {
+      activePendingUtr = utr;
+      activePendingEndTime = endTime;
       const pendingQty = Math.max(1, parseInt(localStorage.getItem("rs_pending_qty") || String(selectedSpinQty), 10) || 1);
       const pendingAmount = Math.max(1, parseInt(localStorage.getItem("rs_pending_amount") || String(getSelectedTotalAmount()), 10) || getSelectedTotalAmount());
 
+      saveActiveViewState("payment_processing", { selectedQty: pendingQty });
       document.getElementById("activeUtrText").textContent = utr;
       document.getElementById("processingDescText").innerHTML = `आपके ₹${pendingAmount} भुगतान का सत्यापन किया जा रहा है। कृपया प्रतीक्षा करें—सत्यापन पूरा होते ही यह स्क्रीन स्वतः बंद हो जाएगी और आपके खाते में <strong>${pendingQty} स्पिन</strong> जुड़ जाएगा।`;
       document.getElementById("processingScreen").classList.add("active");
@@ -2897,6 +3204,8 @@
       clearInterval(pollInterval);
       timerInterval = null;
       pollInterval = null;
+      activePendingUtr = null;
+      activePendingEndTime = 0;
 
       const utrToRecord = String(utrParam || localStorage.getItem("rs_pending_utr") || "").trim();
       const storedPendingQty = Math.max(1, parseInt(localStorage.getItem("rs_pending_qty") || "1", 10) || 1);
@@ -2906,6 +3215,7 @@
       localStorage.removeItem("rs_pending_end");
       localStorage.removeItem("rs_pending_qty");
       localStorage.removeItem("rs_pending_amount");
+      saveActiveViewState("dashboard");
 
       document.getElementById("processingScreen").classList.remove("active");
       document.getElementById("paymentPage").classList.remove("active");
@@ -2941,12 +3251,15 @@
       clearInterval(pollInterval);
       timerInterval = null;
       pollInterval = null;
+      activePendingUtr = null;
+      activePendingEndTime = 0;
 
       const rejectedUtr = String(utrParam || localStorage.getItem("rs_pending_utr") || "").trim();
       localStorage.removeItem("rs_pending_utr");
       localStorage.removeItem("rs_pending_end");
       localStorage.removeItem("rs_pending_qty");
       localStorage.removeItem("rs_pending_amount");
+      saveActiveViewState("spin_quantity", { selectedQty: 1 });
 
       document.getElementById("processingScreen").classList.remove("active");
       document.getElementById("paymentPage").classList.remove("active");
@@ -2956,7 +3269,7 @@
         `आपके द्वारा दर्ज किया गया UTR नंबर (${rejectedUtr}) अस्वीकार (Rejected) कर दिया गया है। कृपया सही भुगतान करके नया 12-अंकों का UTR नंबर दर्ज करें।`,
         "error",
         "UTR अस्वीकृत (Rejected)",
-        openSpinQuantityPage
+        () => openSpinQuantityPage(true)
       );
     }
 
@@ -2966,6 +3279,7 @@
     }
 
     function showWinResult(amount) {
+      saveActiveViewState("win_result", { winAmount: amount });
       document.getElementById("resultTitle").textContent = "Congratulations! You Won!";
       document.getElementById("resultAmount").textContent = `₹${amount}`;
       document.getElementById("resultAmount").style.color = "#059669";
@@ -2997,26 +3311,15 @@
       document.getElementById("resultModal").classList.remove("active");
     }
 
-    function checkPendingRewardClaim() {
-      const unclaimed = parseInt(localStorage.getItem("rs_unclaimed_win") || "0", 10);
-      const pendingPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null");
-
-      if (pendingPayout && pendingPayout.amount > 0) {
-        currentWinAmount = pendingPayout.amount;
-        startPayoutProcessScreen(pendingPayout.upi, pendingPayout.amount);
-      } else if (unclaimed > 0) {
-        currentWinAmount = unclaimed;
-        openRewardClaimPage();
-      }
-    }
-
     function openRewardClaimPage() {
       closeResultModal();
+      saveActiveViewState("claim_reward", { winAmount: currentWinAmount });
       document.getElementById("claimAmountTag").textContent = `₹${currentWinAmount}`;
       const savedProfile = getUserProfile() || {};
-      document.getElementById("winnerNameInput").value = savedProfile.name || "";
-      document.getElementById("winnerMobileInput").value = savedProfile.mobile || "";
-      document.getElementById("winnerUpiInput").value = getSavedWinnerUpi() || "";
+      const drafts = getFormDrafts();
+      document.getElementById("winnerNameInput").value = drafts.winnerName || savedProfile.name || "";
+      document.getElementById("winnerMobileInput").value = drafts.winnerMobile || savedProfile.mobile || "";
+      document.getElementById("winnerUpiInput").value = drafts.winnerUpi || getSavedWinnerUpi() || "";
       document.getElementById("rewardClaimPage").classList.add("active");
     }
 
@@ -3054,6 +3357,8 @@
 
       localStorage.removeItem("rs_unclaimed_win");
       localStorage.setItem("rs_pending_payout", JSON.stringify(payoutData));
+      saveFormDrafts({ winnerName: "", winnerMobile: "", winnerUpi: "" });
+      saveActiveViewState("payout_processing", { winAmount: currentWinAmount });
 
       try {
         await callSheetApi({
@@ -3089,6 +3394,9 @@
     }
 
     function startPayoutProcessScreen(upi, amount) {
+      activePayoutUpi = upi;
+      activePayoutAmount = amount;
+      saveActiveViewState("payout_processing", { winAmount: amount });
       document.getElementById("payoutAmountBadge").textContent = `₹${amount}`;
       document.getElementById("payoutUpiPreview").textContent = maskLastFive(upi);
       document.getElementById("payoutProcessScreen").classList.add("active");
@@ -3113,6 +3421,10 @@
 
     function completeRewardPayout() {
       clearInterval(payoutPollInterval);
+      payoutPollInterval = null;
+      activePayoutUpi = null;
+      activePayoutAmount = 0;
+
       const pendingPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null");
       const profile = getUserProfile() || { name: "", mobile: "0000000000" };
 
@@ -3132,6 +3444,16 @@
       localStorage.removeItem("rs_pending_payout");
       localStorage.removeItem("rs_unclaimed_win");
 
+      saveActiveViewState("reward_receipt", {
+        winAmount: amount,
+        receiptData: {
+          amount: amount,
+          name: name,
+          mobile: maskedMobile,
+          upi: maskedUpi
+        }
+      });
+
       document.getElementById("payoutProcessScreen").classList.remove("active");
 
       document.getElementById("receiptWinAmount").textContent = `₹${amount}`;
@@ -3145,6 +3467,7 @@
     function backToDashboard() {
       currentWinAmount = 0;
       setWinnerCommentUnlocked(true);
+      saveActiveViewState("dashboard");
       document.getElementById("rewardSuccessScreen").classList.remove("active");
     }
   </script>
