@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="msapplication-navbutton-color" content="#ffffff" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -13,7 +14,7 @@
   <link id="dynamic-manifest" rel="manifest" />
   <style>
     :root {
-      color-scheme: light;
+      color-scheme: light only;
       --bg: #ffffff;
       --card: #ffffff;
       --text: #0f172a;
@@ -32,12 +33,13 @@
     }
 
     html {
-      background-color: #ffffff;
+      background-color: #ffffff !important;
+      color-scheme: light only;
       overscroll-behavior-y: none;
     }
 
     body {
-      background-color: #ffffff;
+      background-color: #ffffff !important;
       color: var(--text);
       min-height: 100vh;
       min-height: 100dvh;
@@ -236,7 +238,7 @@
       align-items: center;
       justify-content: flex-start;
       gap: 16px;
-      padding: 18px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+      padding: 18px 16px 32px;
       background-color: #ffffff;
     }
 
@@ -1251,11 +1253,10 @@
     /* Non-Blocking Floating Install Card: Does NOT cover full screen, status bar, or bottom area */
     .top-popup-overlay {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      top: 10px;
       left: 10px;
       right: 10px;
       bottom: auto;
-      inset: auto;
       width: auto;
       height: auto;
       background: transparent;
@@ -1966,7 +1967,6 @@
         start_url: cleanStartUrl,
         scope: "./",
         display: "standalone",
-        display_override: ["standalone", "fullscreen", "minimal-ui"],
         orientation: "portrait",
         theme_color: "#ffffff",
         background_color: "#ffffff",
