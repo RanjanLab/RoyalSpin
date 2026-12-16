@@ -33,14 +33,17 @@
 
     html {
       background-color: #ffffff;
+      overscroll-behavior-y: none;
     }
 
     body {
       background-color: #ffffff;
       color: var(--text);
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      overscroll-behavior-y: none;
     }
 
     /* Sticky Wider Top Header (Pure White Theme) */
@@ -225,7 +228,7 @@
       }
     }
 
-    /* Main Stage Adjusted to Top (Pure White) */
+    /* Main Stage Adjusted to Top (Pure White Bottom & Background) */
     .main-stage {
       flex: 1;
       display: flex;
@@ -233,7 +236,7 @@
       align-items: center;
       justify-content: flex-start;
       gap: 16px;
-      padding: 18px 16px 32px;
+      padding: 18px 16px calc(32px + env(safe-area-inset-bottom, 0px));
       background-color: #ffffff;
     }
 
