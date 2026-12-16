@@ -756,7 +756,7 @@
       border-color: var(--primary);
     }
 
-    /* Fullscreen Processing Screen (Clean White Theme Background) */
+    /* Fullscreen Processing Screen (Clean White Theme Background so Mobile Nav Buttons Stay Clear) */
     .fullscreen-process {
       position: fixed;
       inset: 0;
@@ -1971,7 +1971,7 @@
           self.addEventListener('fetch', (event) => {
             if (event.request.method !== 'GET') return;
             event.respondWith(
-              fetch(event.request, { cache: 'no-store' }).catch(() => new Response('Offline'))
+              fetch(event.request).catch(() => caches.match(event.request).then((cached) => cached || new Response('Offline')))
             );
           });
         `;
@@ -2062,14 +2062,31 @@
     }
 
     // ==========================================
-    // LIVE SERVER SESSION HANDLING (NO SAVED LAYOUT RESTORE ON OPEN)
+    // RESUME / SESSION STATE PERSISTENCE (RESTORE EXACT SCREEN ON REOPEN / MINIMIZE / ERROR)
     // ==========================================
+    const VIEW_STATE_KEY = "rs_active_view_state";
     const DRAFT_STATE_KEY = "rs_form_drafts";
 
-    function clearSavedLayoutState() {
+    function saveActiveViewState(screenName, extra = {}) {
       try {
-        localStorage.removeItem("rs_active_view_state");
+        const current = getActiveViewState() || {};
+        const merged = {
+          screen: screenName || "dashboard",
+          selectedQty: Math.max(1, parseInt(extra.selectedQty !== undefined ? extra.selectedQty : (selectedSpinQty || 1), 10) || 1),
+          winAmount: Math.max(0, parseInt(extra.winAmount !== undefined ? extra.winAmount : (currentWinAmount || 0), 10) || 0),
+          receiptData: extra.receiptData !== undefined ? extra.receiptData : (current.receiptData || null),
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(VIEW_STATE_KEY, JSON.stringify(merged));
       } catch (e) {}
+    }
+
+    function getActiveViewState() {
+      try {
+        return JSON.parse(localStorage.getItem(VIEW_STATE_KEY) || "null");
+      } catch (e) {
+        return null;
+      }
     }
 
     function saveFormDrafts(partial = {}) {
@@ -2091,7 +2108,7 @@
     // ==========================================
     // ADD SPIN CONFIRMATION POP-UP (हाँ / नहीं) & QUANTITY PAGE
     // ==========================================
-    let selectedSpinQty = 1;
+    let selectedSpinQty = Math.max(1, parseInt((getActiveViewState() && getActiveViewState().selectedQty) || "1", 10) || 1);
 
     function getSelectedTotalAmount() {
       const unitCost = Math.max(1, Number(APP_CONFIG.spinCost || 10));
@@ -2133,6 +2150,7 @@
 
     function changeSelectedSpinQty(delta) {
       selectedSpinQty = Math.max(1, Math.min(100, selectedSpinQty + delta));
+      saveActiveViewState("spin_quantity", { selectedQty: selectedSpinQty });
       updateSpinQuantityUI();
     }
 
@@ -2140,6 +2158,7 @@
       if (resetQty) {
         selectedSpinQty = 1;
       }
+      saveActiveViewState("spin_quantity", { selectedQty: selectedSpinQty });
       updateSpinQuantityUI();
       document.getElementById("spinQuantityPage").classList.add("active");
       await syncFromGoogleSheet();
@@ -2148,6 +2167,7 @@
 
     function closeSpinQuantityPage() {
       document.getElementById("spinQuantityPage").classList.remove("active");
+      saveActiveViewState("dashboard");
     }
 
     async function proceedToPaymentPage() {
@@ -2422,12 +2442,24 @@
     // APP CONFIGURATION (Google Sheet Web App URL - Supports Hours + Minutes Timer)
     // ==========================================
     const APP_CONFIG = {
-      upiId: "",
-      spinCost: 10,
-      verificationHours: 0,
-      verificationMinutes: 1,
-      commentsEnabled: true,
-      chances: { 500: 0, 250: 0, 200: 0, 50: 0, 5: 2, 0: 98 },
+      upiId: localStorage.getItem("rs_cached_upi_id") || "",
+      spinCost: Math.max(1, Number(localStorage.getItem("rs_cached_spin_cost") || 10)),
+      verificationHours: (() => {
+        const saved = localStorage.getItem("rs_cached_ver_hours");
+        return saved !== null ? Math.max(0, Number(saved)) : 0;
+      })(),
+      verificationMinutes: (() => {
+        const saved = localStorage.getItem("rs_cached_ver_minutes");
+        return saved !== null ? Math.max(0, Number(saved)) : 1;
+      })(),
+      commentsEnabled: localStorage.getItem("rs_comments_enabled") !== "0",
+      chances: (() => {
+        try {
+          const savedChances = JSON.parse(localStorage.getItem("rs_cached_chances") || "null");
+          if (savedChances) return savedChances;
+        } catch (e) {}
+        return { 500: 0, 250: 0, 200: 0, 50: 0, 5: 2, 0: 98 };
+      })(),
       googleScriptUrl: "https://script.google.com/macros/s/AKfycbx2Z_qO7q921503hyUm549imOX6_smtwZ6YzSxm9rIElKgsF8Ke-t8QuZ-TCX2rkKBZcQ/exec"
     };
 
@@ -2513,10 +2545,11 @@
     }
 
     function restoreSavedSessionScreen() {
-      clearSavedLayoutState();
+      const savedView = getActiveViewState();
       const pendingUtr = localStorage.getItem("rs_pending_utr");
       const pendingEnd = parseInt(localStorage.getItem("rs_pending_end") || "0", 10);
       const pendingPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null");
+      const unclaimedWin = parseInt(localStorage.getItem("rs_unclaimed_win") || "0", 10);
 
       if (pendingUtr && pendingEnd > 0) {
         startProcessingScreen(pendingUtr, pendingEnd);
@@ -2527,6 +2560,40 @@
         currentWinAmount = pendingPayout.amount;
         const payoutEnd = parseInt(pendingPayout.endTime || "0", 10) || (Date.now() + PAYOUT_VERIFICATION_HOURS * 60 * 60 * 1000);
         startPayoutProcessScreen(pendingPayout.upi, pendingPayout.amount, payoutEnd);
+        return;
+      }
+
+      if (unclaimedWin > 0) {
+        currentWinAmount = unclaimedWin;
+        if (savedView && savedView.screen === "win_result") {
+          showWinResult(unclaimedWin);
+        } else {
+          openRewardClaimPage();
+        }
+        return;
+      }
+
+      if (!savedView || !savedView.screen || savedView.screen === "dashboard") {
+        return;
+      }
+
+      if (savedView.screen === "spin_quantity") {
+        selectedSpinQty = Math.max(1, parseInt(savedView.selectedQty || "1", 10) || 1);
+        openSpinQuantityPage(false);
+      } else if (savedView.screen === "payment_qr") {
+        selectedSpinQty = Math.max(1, parseInt(savedView.selectedQty || "1", 10) || 1);
+        openPaymentPage();
+      } else if (savedView.screen === "reward_receipt" && savedView.receiptData) {
+        const r = savedView.receiptData;
+        lastReceiptWinAmount = r.amount || 5;
+        lastReceiptWinnerName = r.name || "---";
+        lastReceiptMobile = r.mobile || "*****00000";
+        lastReceiptUpi = r.upi || "*****0000@upi";
+        document.getElementById("receiptWinAmount").textContent = `₹${lastReceiptWinAmount}`;
+        document.getElementById("receiptName").textContent = lastReceiptWinnerName;
+        document.getElementById("receiptMobile").textContent = lastReceiptMobile;
+        document.getElementById("receiptUpi").textContent = lastReceiptUpi;
+        document.getElementById("rewardSuccessScreen").classList.add("active");
       }
     }
 
@@ -2581,8 +2648,7 @@
       handleAppResumeOrReconnect("online");
     });
 
-    // Initial Setup (Always Loads Live From Server)
-    clearSavedLayoutState();
+    // Initial Setup
     getOrCreateDeviceId();
     getOrCreateRefCode();
     captureReferralParam();
@@ -2592,7 +2658,7 @@
     applyCommentBoxVisibility();
     drawWheel();
     restoreSavedSessionScreen();
-    renderComments([]);
+    renderComments();
     syncFromGoogleSheet();
     startReferralRewardPolling();
 
@@ -2746,18 +2812,24 @@
           const fetchedUpi = String(data.config.upiId || "").trim();
           if (fetchedUpi) {
             APP_CONFIG.upiId = fetchedUpi;
+            localStorage.setItem("rs_cached_upi_id", fetchedUpi);
           }
           APP_CONFIG.spinCost = Math.max(1, Number(data.config.spinCost || APP_CONFIG.spinCost));
 
           if (data.config.verificationHours !== undefined) {
             APP_CONFIG.verificationHours = Math.max(0, Number(data.config.verificationHours) || 0);
+            localStorage.setItem("rs_cached_ver_hours", String(APP_CONFIG.verificationHours));
           }
           if (data.config.verificationMinutes !== undefined) {
             APP_CONFIG.verificationMinutes = Math.max(0, Number(data.config.verificationMinutes) || 0);
+            localStorage.setItem("rs_cached_ver_minutes", String(APP_CONFIG.verificationMinutes));
           }
+
+          localStorage.setItem("rs_cached_spin_cost", String(APP_CONFIG.spinCost));
 
           if (typeof data.config.commentsEnabled === "boolean") {
             APP_CONFIG.commentsEnabled = data.config.commentsEnabled;
+            localStorage.setItem("rs_comments_enabled", APP_CONFIG.commentsEnabled ? "1" : "0");
           }
           if (data.config.chances) {
             APP_CONFIG.chances = {
@@ -2768,10 +2840,12 @@
               5: Number(data.config.chances["5"] || 0),
               0: Number(data.config.chances["0"] || 0)
             };
+            localStorage.setItem("rs_cached_chances", JSON.stringify(APP_CONFIG.chances));
           }
         }
         if (data && Array.isArray(data.comments)) {
-          renderComments(data.comments);
+          localStorage.setItem("rs_comments_list", JSON.stringify(data.comments));
+          renderComments();
         }
       } catch (e) {
       } finally {
@@ -3258,13 +3332,19 @@
       localStorage.setItem("rs_saved_winner_upi", String(upi || "").trim());
     }
 
-    let liveComments = [];
+    function getComments() {
+      try {
+        return JSON.parse(localStorage.getItem("rs_comments_list") || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
 
-    function renderComments(commentsList = liveComments) {
-      liveComments = Array.isArray(commentsList) ? commentsList : [];
+    function renderComments() {
       const list = document.getElementById("commentList");
+      const comments = getComments();
       list.innerHTML = "";
-      liveComments.forEach(item => {
+      comments.forEach(item => {
         const cleanName = String(item.name || "").trim();
         if (!cleanName) return;
         const firstLetter = Array.from(cleanName)[0];
@@ -3334,8 +3414,10 @@
         if (targetValue > 0) {
           currentWinAmount = targetValue;
           localStorage.setItem("rs_unclaimed_win", String(targetValue));
+          saveActiveViewState("win_result", { winAmount: targetValue });
           showWinResult(targetValue);
         } else {
+          saveActiveViewState("dashboard");
           showLoseResult();
         }
       }, 4600);
@@ -3368,6 +3450,7 @@
 
         if (res && res.commentsEnabled === false) {
           APP_CONFIG.commentsEnabled = false;
+          localStorage.setItem("rs_comments_enabled", "0");
           applyCommentBoxVisibility();
           btn.disabled = false;
           btn.textContent = "Send";
@@ -3375,10 +3458,13 @@
         }
 
         if (res && Array.isArray(res.comments)) {
-          renderComments(res.comments);
+          localStorage.setItem("rs_comments_list", JSON.stringify(res.comments));
+          renderComments();
         } else if (userName) {
-          const updated = [{ name: userName, comment: text }].concat(liveComments);
-          renderComments(updated);
+          const comments = getComments();
+          comments.unshift({ name: userName, comment: text });
+          localStorage.setItem("rs_comments_list", JSON.stringify(comments));
+          renderComments();
         }
 
         input.value = "";
@@ -3387,8 +3473,10 @@
         showCustomAlert("आपकी राय सफलतापूर्वक सबमिट हो गई है!", "success", "धन्यवाद");
       } catch (e) {
         if (userName) {
-          const updated = [{ name: userName, comment: text }].concat(liveComments);
-          renderComments(updated);
+          const comments = getComments();
+          comments.unshift({ name: userName, comment: text });
+          localStorage.setItem("rs_comments_list", JSON.stringify(comments));
+          renderComments();
         }
         input.value = "";
         saveFormDrafts({ comment: "" });
@@ -3399,6 +3487,7 @@
     }
 
     async function openPaymentPage() {
+      saveActiveViewState("payment_qr", { selectedQty: selectedSpinQty });
       setQrLoadingState(true, "Loading QR...");
       applyConfigToUI();
       document.getElementById("paymentPage").classList.add("active");
@@ -3407,6 +3496,7 @@
 
     function closePaymentPage() {
       document.getElementById("paymentPage").classList.remove("active");
+      saveActiveViewState("dashboard");
     }
 
     function copyUpi() {
@@ -3474,6 +3564,7 @@
         localStorage.setItem("rs_pending_qty", String(purchaseQty));
         localStorage.setItem("rs_pending_amount", String(payableAmount));
         saveFormDrafts({ utr: "" });
+        saveActiveViewState("payment_processing", { selectedQty: purchaseQty });
 
         setButtonLoading(btn, false, "Verifying...", "Submit UTR");
         document.getElementById("utrInput").value = "";
@@ -3495,6 +3586,7 @@
       const pendingQty = Math.max(1, parseInt(localStorage.getItem("rs_pending_qty") || String(selectedSpinQty), 10) || 1);
       const pendingAmount = Math.max(1, parseInt(localStorage.getItem("rs_pending_amount") || String(getSelectedTotalAmount()), 10) || getSelectedTotalAmount());
 
+      saveActiveViewState("payment_processing", { selectedQty: pendingQty });
       document.getElementById("processingAmountText").textContent = `₹${pendingAmount}`;
       document.getElementById("activeUtrText").textContent = utr;
       document.getElementById("processingDescText").innerHTML = `आपके ₹${pendingAmount} भुगतान का सत्यापन किया जा रहा है। कृपया प्रतीक्षा करें—सत्यापन पूरा होते ही यह स्क्रीन स्वतः बंद हो जाएगी और आपके खाते में <strong>${pendingQty} स्पिन</strong> जुड़ जाएगा।`;
@@ -3567,6 +3659,7 @@
       localStorage.removeItem("rs_pending_end");
       localStorage.removeItem("rs_pending_qty");
       localStorage.removeItem("rs_pending_amount");
+      saveActiveViewState("dashboard");
 
       const supportBtn = document.getElementById("paymentConnectSupportBtn");
       const spinnerEl = document.getElementById("paymentProcessSpinner");
@@ -3615,6 +3708,7 @@
       localStorage.removeItem("rs_pending_end");
       localStorage.removeItem("rs_pending_qty");
       localStorage.removeItem("rs_pending_amount");
+      saveActiveViewState("spin_quantity", { selectedQty: 1 });
 
       const supportBtn = document.getElementById("paymentConnectSupportBtn");
       const spinnerEl = document.getElementById("paymentProcessSpinner");
@@ -3639,6 +3733,8 @@
     }
 
     function showWinResult(amount) {
+      saveActiveViewState("win_result", { winAmount: amount });
+
       const cardBox = document.getElementById("resultCardBox");
       const emojiBadge = document.getElementById("resultEmojiBadge");
       cardBox.classList.remove("lose-theme");
@@ -3688,6 +3784,7 @@
 
     function openRewardClaimPage() {
       closeResultModal();
+      saveActiveViewState("claim_reward", { winAmount: currentWinAmount });
       document.getElementById("claimAmountTag").textContent = `₹${currentWinAmount}`;
       const savedProfile = getUserProfile() || {};
       const drafts = getFormDrafts();
@@ -3734,6 +3831,7 @@
       localStorage.removeItem("rs_unclaimed_win");
       localStorage.setItem("rs_pending_payout", JSON.stringify(payoutData));
       saveFormDrafts({ winnerName: "", winnerMobile: "", winnerUpi: "" });
+      saveActiveViewState("payout_processing", { winAmount: currentWinAmount });
 
       try {
         await callSheetApi({
@@ -3782,6 +3880,7 @@
         localStorage.setItem("rs_pending_payout", JSON.stringify(storedPayout));
       }
 
+      saveActiveViewState("payout_processing", { winAmount: amount });
       document.getElementById("payoutAmountBadge").textContent = `₹${amount}`;
       document.getElementById("payoutProcessScreen").classList.add("active");
 
@@ -3864,6 +3963,16 @@
       localStorage.removeItem("rs_pending_payout");
       localStorage.removeItem("rs_unclaimed_win");
 
+      saveActiveViewState("reward_receipt", {
+        winAmount: amount,
+        receiptData: {
+          amount: amount,
+          name: name,
+          mobile: maskedMobile,
+          upi: maskedUpi
+        }
+      });
+
       document.getElementById("payoutProcessScreen").classList.remove("active");
 
       document.getElementById("receiptWinAmount").textContent = `₹${amount}`;
@@ -3877,6 +3986,7 @@
     function backToDashboard() {
       currentWinAmount = 0;
       setWinnerCommentUnlocked(true);
+      saveActiveViewState("dashboard");
       document.getElementById("rewardSuccessScreen").classList.remove("active");
     }
   </script>
