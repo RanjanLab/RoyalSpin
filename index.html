@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="msapplication-navbutton-color" content="#ffffff" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -14,7 +13,7 @@
   <link id="dynamic-manifest" rel="manifest" />
   <style>
     :root {
-      color-scheme: light only;
+      color-scheme: light;
       --bg: #ffffff;
       --card: #ffffff;
       --text: #0f172a;
@@ -33,31 +32,27 @@
     }
 
     html {
-      background-color: #ffffff !important;
-      color-scheme: light only;
-      overscroll-behavior-y: none;
+      background-color: #ffffff;
     }
 
     body {
-      background-color: #ffffff !important;
+      background-color: #ffffff;
       color: var(--text);
       min-height: 100vh;
-      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      overscroll-behavior-y: none;
     }
 
-    /* Sticky Wider Top Header (Pure White Theme) */
+    /* Sticky Wider Top Header (Never Hides on Scroll) */
     header {
-      background: #ffffff;
+      background: var(--card);
       border-bottom: 1px solid var(--border);
       padding: 15px 18px;
       width: 100%;
       position: sticky;
       top: 0;
       z-index: 40;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
 
     .header-inner {
@@ -83,12 +78,12 @@
       width: 44px;
       height: 44px;
       border-radius: 13px;
-      background: #ffffff;
-      border: 1.5px solid #e2e8f0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.6);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.18);
       flex-shrink: 0;
     }
 
@@ -132,9 +127,9 @@
     }
 
     .spin-chance-badge {
-      background: #ffffff;
+      background: #eef2ff;
       color: var(--primary);
-      border: 1.5px solid #c7d2fe;
+      border: 1px solid #c7d2fe;
       padding: 8px 12px;
       border-radius: 11px;
       font-size: 12.5px;
@@ -151,7 +146,7 @@
     @keyframes spinBadgePulseOnce {
       0% {
         transform: scale(1);
-        background: #ffffff;
+        background: #eef2ff;
         color: var(--primary);
         border-color: #c7d2fe;
         box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55);
@@ -165,13 +160,13 @@
       }
       70% {
         transform: scale(1.05);
-        background: #ffffff;
+        background: #eef2ff;
         color: var(--primary);
         border-color: #818cf8;
       }
       100% {
         transform: scale(1);
-        background: #ffffff;
+        background: #eef2ff;
         color: var(--primary);
         border-color: #c7d2fe;
         box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
@@ -190,7 +185,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
       flex-shrink: 0;
       white-space: nowrap;
       transition: transform 0.15s ease;
@@ -230,7 +225,7 @@
       }
     }
 
-    /* Main Stage Adjusted to Top (Pure White Bottom & Background) */
+    /* Main Stage Adjusted to Top */
     .main-stage {
       flex: 1;
       display: flex;
@@ -242,15 +237,15 @@
       background-color: #ffffff;
     }
 
-    /* Clean Single Dashboard Card */
+    /* Clean Single Dashboard Card (Only Wheel & Button) */
     .wheel-card {
-      background: #ffffff;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 24px;
       padding: 28px 24px;
       width: 100%;
       max-width: 380px;
-      box-shadow: 0 8px 26px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -275,16 +270,15 @@
       border-right: 14px solid transparent;
       border-top: 24px solid #ef4444;
       z-index: 10;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.16));
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
     }
 
     canvas#wheelCanvas {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      border: 6px solid #cbd5e1;
-      background: #ffffff;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      border: 6px solid #1e293b;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
       transition: transform 4.5s cubic-bezier(0.15, 0.85, 0.15, 1);
     }
 
@@ -296,7 +290,7 @@
       width: 50px;
       height: 50px;
       background: #ffffff;
-      border: 4px solid #cbd5e1;
+      border: 4px solid #1e293b;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -305,7 +299,6 @@
       font-size: 13px;
       color: var(--primary);
       z-index: 5;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
 
     .btn-spin {
@@ -319,7 +312,7 @@
       border: none;
       border-radius: 14px;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.24);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
       transition: transform 0.15s ease;
       display: inline-flex;
       align-items: center;
@@ -350,7 +343,7 @@
       border: none;
       border-radius: 14px;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(37, 211, 102, 0.3);
+      box-shadow: 0 8px 22px rgba(37, 211, 102, 0.35);
       display: none;
       align-items: center;
       justify-content: center;
@@ -377,15 +370,15 @@
       flex-shrink: 0;
     }
 
-    /* Comment Card Below Spin Card (Pure White) */
+    /* Comment Card Below Spin Card */
     .comment-card {
-      background: #ffffff;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 18px 20px;
       width: 100%;
       max-width: 380px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.03);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -413,7 +406,6 @@
       flex: 1;
       min-width: 0;
       padding: 10px 12px;
-      background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
       font-size: 14px;
@@ -460,7 +452,7 @@
     }
 
     .comment-item {
-      background: #ffffff;
+      background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
@@ -503,7 +495,7 @@
       word-break: break-word;
     }
 
-    /* Full-Screen Pages (Pure White) */
+    /* Full-Screen Pages */
     .fullscreen-page {
       position: fixed;
       inset: 0;
@@ -528,7 +520,7 @@
       max-width: 400px;
       border-radius: 24px;
       padding: 24px 22px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
       position: relative;
       text-align: center;
     }
@@ -537,8 +529,8 @@
       position: absolute;
       top: 16px;
       right: 16px;
-      background: #ffffff;
-      border: 1px solid var(--border);
+      background: #f1f5f9;
+      border: none;
       width: 34px;
       height: 34px;
       border-radius: 50%;
@@ -554,9 +546,9 @@
       margin-top: 6px;
     }
 
-    /* Spin Quantity Selector Styles (Pure White) */
+    /* Spin Quantity Selector Styles */
     .qty-selector-card {
-      background: #ffffff;
+      background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px 16px;
@@ -584,7 +576,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
       transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
@@ -605,7 +597,7 @@
     .qty-value-box {
       min-width: 96px;
       padding: 8px 14px;
-      background: #ffffff;
+      background: #eef2ff;
       border: 1.5px solid #c7d2fe;
       border-radius: 14px;
       text-align: center;
@@ -627,8 +619,8 @@
     }
 
     .amount-summary-box {
-      background: #ffffff;
-      border: 1.5px solid #a7f3d0;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
       border-radius: 16px;
       padding: 14px 16px;
       margin-bottom: 18px;
@@ -707,8 +699,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #ffffff;
-      border: 1px solid var(--border);
+      background: #f1f5f9;
       padding: 10px 12px;
       border-radius: 10px;
       margin-bottom: 16px;
@@ -755,7 +746,6 @@
     .input-group input {
       width: 100%;
       padding: 12px;
-      background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       font-size: 15px;
@@ -766,7 +756,7 @@
       border-color: var(--primary);
     }
 
-    /* Fullscreen Processing Screen (Pure White) */
+    /* Fullscreen Processing Screen (Clean White Theme Background so Mobile Nav Buttons Stay Clear) */
     .fullscreen-process {
       position: fixed;
       inset: 0;
@@ -791,13 +781,13 @@
     }
 
     .process-white-card {
-      background: #ffffff;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 26px;
       padding: 30px 22px;
       width: 100%;
       max-width: 390px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.07);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -821,9 +811,9 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #ffffff;
+      background: #eef2ff;
       color: var(--primary);
-      border: 1.5px solid #c7d2fe;
+      border: 1px solid #c7d2fe;
       padding: 7px 16px;
       border-radius: 999px;
       font-size: 16px;
@@ -832,13 +822,13 @@
     }
 
     .process-amount-pill.emerald {
-      background: #ffffff;
+      background: #ecfdf5;
       color: #059669;
       border-color: #a7f3d0;
     }
 
     .timer-box {
-      background: #ffffff;
+      background: #f8fafc;
       border: 1px solid var(--border);
       padding: 16px 28px;
       border-radius: 16px;
@@ -855,7 +845,7 @@
     }
 
     .utr-badge {
-      background: #ffffff;
+      background: #f1f5f9;
       color: #334155;
       border: 1px solid var(--border);
       padding: 6px 14px;
@@ -865,7 +855,7 @@
       margin-bottom: 14px;
     }
 
-    /* Attractive Full-Screen Reward Receipt / Paid Success Screen (Pure White) */
+    /* Attractive Full-Screen Reward Receipt / Paid Success Screen (Clean White Theme Background) */
     .fullscreen-receipt {
       position: fixed;
       inset: 0;
@@ -893,13 +883,13 @@
     }
 
     .receipt-card {
-      background: #ffffff;
+      background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
       width: 100%;
       border-radius: 26px;
       padding: 28px 22px 22px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
       text-align: center;
       position: relative;
       overflow: hidden;
@@ -919,9 +909,9 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #ffffff;
+      background: #ecfdf5;
       color: #059669;
-      border: 1.5px solid #a7f3d0;
+      border: 1px solid #a7f3d0;
       padding: 6px 14px;
       border-radius: 999px;
       font-size: 12px;
@@ -941,7 +931,7 @@
       align-items: center;
       justify-content: center;
       margin: 0 auto 12px;
-      box-shadow: 0 10px 22px rgba(16, 185, 129, 0.28);
+      box-shadow: 0 10px 22px rgba(16, 185, 129, 0.35);
     }
 
     .receipt-amount {
@@ -953,7 +943,7 @@
     }
 
     .receipt-details {
-      background: #ffffff;
+      background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px 16px;
@@ -990,11 +980,11 @@
     }
 
     .receipt-actions {
-      background: #ffffff;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 16px;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -1010,7 +1000,7 @@
       border: none;
       border-radius: 14px;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.24);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1027,12 +1017,12 @@
       cursor: not-allowed;
     }
 
-    /* Vertical Result Modal (Pure White Card Theme) */
+    /* Vertical Result Modal (Win & Lose Cards) */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1051,7 +1041,7 @@
       min-height: 410px;
       border-radius: 28px;
       padding: 32px 24px 26px;
-      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 24px 52px rgba(15, 23, 42, 0.32);
       position: relative;
       text-align: center;
       display: flex;
@@ -1073,15 +1063,15 @@
       }
     }
 
-    /* Win Card Pure White with Green Accent Border */
+    /* Win Card Special Glowing Border & Celebration Animation */
     .modal.vertical-result-card.win-theme {
-      background: #ffffff;
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 38%, #ffffff 100%);
       border: 2px solid #10b981;
-      box-shadow: 0 20px 48px rgba(16, 185, 129, 0.18), 0 0 0 5px rgba(16, 185, 129, 0.08);
+      box-shadow: 0 24px 56px rgba(16, 185, 129, 0.35), 0 0 0 6px rgba(16, 185, 129, 0.14);
     }
 
     .modal.vertical-result-card.lose-theme {
-      background: #ffffff;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 40%, #ffffff 100%);
       border: 1.5px solid #e2e8f0;
     }
 
@@ -1110,9 +1100,9 @@
     }
 
     .result-emoji-badge.lose-emoji {
-      background: #ffffff;
-      border: 2px solid #e2e8f0;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
       animation: sadHeadShake 1.8s ease-in-out infinite;
     }
 
@@ -1123,20 +1113,20 @@
     }
 
     .result-emoji-badge.win-emoji {
-      background: #ffffff;
-      border: 2.5px solid #fbbf24;
-      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.22);
+      background: linear-gradient(135deg, #fef08a, #f59e0b);
+      border: 3px solid #ffffff;
+      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.42);
       animation: trophyCelebrate 1.4s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
     }
 
     @keyframes trophyCelebrate {
       0%, 100% {
         transform: scale(1) rotate(0deg);
-        box-shadow: 0 10px 24px rgba(245, 158, 11, 0.22), 0 0 0 0 rgba(16, 185, 129, 0.35);
+        box-shadow: 0 12px 28px rgba(245, 158, 11, 0.42), 0 0 0 0 rgba(16, 185, 129, 0.45);
       }
       35% {
         transform: scale(1.14) rotate(-6deg);
-        box-shadow: 0 14px 30px rgba(245, 158, 11, 0.32), 0 0 0 14px rgba(16, 185, 129, 0);
+        box-shadow: 0 16px 34px rgba(245, 158, 11, 0.55), 0 0 0 14px rgba(16, 185, 129, 0);
       }
       65% {
         transform: scale(1.1) rotate(6deg);
@@ -1203,11 +1193,11 @@
     @keyframes winAmountGlow {
       from {
         transform: scale(1);
-        text-shadow: 0 2px 10px rgba(16, 185, 129, 0.12);
+        text-shadow: 0 2px 10px rgba(16, 185, 129, 0.15);
       }
       to {
         transform: scale(1.07);
-        text-shadow: 0 6px 20px rgba(16, 185, 129, 0.28);
+        text-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
       }
     }
 
@@ -1221,7 +1211,7 @@
       border: none;
       border-radius: 14px;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.24);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1237,8 +1227,8 @@
     .alert-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1250,26 +1240,13 @@
       display: flex;
     }
 
-    /* Non-Blocking Floating Install Card: Does NOT cover full screen, status bar, or bottom area */
+    /* Smooth Non-Blocking Compact Top Slide-Down Pop-up for Install */
     .top-popup-overlay {
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      bottom: auto;
-      width: auto;
-      height: auto;
       background: transparent;
       backdrop-filter: none;
       pointer-events: none;
-      display: none;
-      justify-content: center;
-      padding: 0;
-      z-index: 200;
-    }
-
-    .top-popup-overlay.active {
-      display: flex;
+      align-items: flex-start;
+      padding: 10px 10px 0;
     }
 
     .top-popup-overlay.active .top-popup-box {
@@ -1277,14 +1254,13 @@
     }
 
     .top-popup-box {
-      background: #ffffff;
       pointer-events: auto;
       max-width: 400px;
       width: 100%;
       border: 1px solid #cbd5e1;
       border-radius: 18px;
       padding: 12px 14px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
       will-change: transform, opacity;
     }
 
@@ -1308,8 +1284,8 @@
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: #ffffff;
-      border: 1.5px solid #e2e8f0;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      border: 1px solid rgba(251, 191, 36, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1344,7 +1320,7 @@
       font-size: 12px;
       font-weight: 700;
       color: #475569;
-      background: #ffffff;
+      background: #f1f5f9;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -1372,7 +1348,7 @@
     @keyframes slideDownBannerCompact {
       from {
         opacity: 0;
-        transform: translateY(-20px);
+        transform: translateY(-24px);
       }
       to {
         opacity: 1;
@@ -1382,12 +1358,11 @@
 
     .alert-box {
       background: #ffffff;
-      border: 1px solid var(--border);
       width: 100%;
       max-width: 350px;
       border-radius: 22px;
       padding: 24px 20px 20px;
-      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
       text-align: center;
       animation: popScale 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -1413,26 +1388,25 @@
       justify-content: center;
       font-size: 24px;
       font-weight: 800;
-      background: #ffffff;
     }
 
     .alert-icon.info {
-      border: 2px solid #c7d2fe;
+      background: #eef2ff;
       color: #4f46e5;
     }
 
     .alert-icon.success {
-      border: 2px solid #a7f3d0;
+      background: #ecfdf5;
       color: #059669;
     }
 
     .alert-icon.warning {
-      border: 2px solid #fde68a;
+      background: #fffbeb;
       color: #d97706;
     }
 
     .alert-icon.error {
-      border: 2px solid #fecaca;
+      background: #fef2f2;
       color: #dc2626;
     }
 
@@ -1461,17 +1435,17 @@
       color: #ffffff;
       background: linear-gradient(135deg, #4f46e5, #3730a3);
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
     }
 
     .alert-btn.success {
       background: linear-gradient(135deg, #10b981, #059669);
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
     }
 
     .alert-btn.error {
       background: linear-gradient(135deg, #ef4444, #dc2626);
-      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.22);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
     }
 
     /* हाँ / नहीं Action Buttons for Chance Confirmation Pop-up */
@@ -1488,13 +1462,13 @@
       font-size: 14px;
       font-weight: 700;
       color: #475569;
-      background: #ffffff;
+      background: #f1f5f9;
       cursor: pointer;
       transition: background 0.15s ease;
     }
 
     .btn-confirm-no:active {
-      background: #f8fafc;
+      background: #e2e8f0;
     }
 
     .btn-confirm-yes {
@@ -1507,7 +1481,7 @@
       color: #ffffff;
       background: linear-gradient(135deg, #4f46e5, #3730a3);
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.24);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
       transition: transform 0.15s ease;
       display: inline-flex;
       align-items: center;
@@ -1527,15 +1501,15 @@
 </head>
 <body>
 
-  <!-- Top Header (Pure White Theme) -->
+  <!-- Top Header (Same Royal Spin Logo + Title on Left; Spin Chance & Share on Right) -->
   <header>
     <div class="header-inner">
       <div class="brand-left">
         <div class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M7 11.5L12.5 16L18 9.5L23.5 16L29 11.5L27 23H9L7 11.5Z" fill="#f59e0b" stroke="#d97706" stroke-width="1.3" stroke-linejoin="round"/>
-            <circle cx="18" cy="27.5" r="5.5" fill="#4f46e5" stroke="#ffffff" stroke-width="1.6"/>
-            <circle cx="18" cy="27.5" r="2" fill="#ffffff"/>
+            <path d="M7 11.5L12.5 16L18 9.5L23.5 16L29 11.5L27 23H9L7 11.5Z" fill="#fbbf24" stroke="#fef08a" stroke-width="1.3" stroke-linejoin="round"/>
+            <circle cx="18" cy="27.5" r="5.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.6"/>
+            <circle cx="18" cy="27.5" r="2" fill="#0f172a"/>
           </svg>
         </div>
         <div class="brand-text">
@@ -1578,16 +1552,16 @@
     </div>
   </main>
 
-  <!-- Non-Blocking Top Install Card (Status Bar & Bottom Area Free/Transparent) -->
-  <div id="installPopupOverlay" class="top-popup-overlay">
+  <!-- Compact Smooth Top Slide-Down Install Pop-up (Shows on Open If Not Installed; Auto-Hides Once Installed) -->
+  <div id="installPopupOverlay" class="alert-overlay top-popup-overlay">
     <div class="alert-box top-popup-box">
       <div class="compact-sheet-row">
         <div class="compact-sheet-left">
           <div class="compact-sheet-icon" aria-hidden="true">
             <svg viewBox="0 0 36 36" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M7 11.5L12.5 16L18 9.5L23.5 16L29 11.5L27 23H9L7 11.5Z" fill="#f59e0b" stroke="#d97706" stroke-width="1.3" stroke-linejoin="round"/>
-              <circle cx="18" cy="27.5" r="5.5" fill="#4f46e5" stroke="#ffffff" stroke-width="1.6"/>
-              <circle cx="18" cy="27.5" r="2" fill="#ffffff"/>
+              <path d="M7 11.5L12.5 16L18 9.5L23.5 16L29 11.5L27 23H9L7 11.5Z" fill="#fbbf24" stroke="#fef08a" stroke-width="1.3" stroke-linejoin="round"/>
+              <circle cx="18" cy="27.5" r="5.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.6"/>
+              <circle cx="18" cy="27.5" r="2" fill="#0f172a"/>
             </svg>
           </div>
           <div>
@@ -1685,7 +1659,7 @@
     </div>
   </div>
 
-  <!-- Full-Screen Payment Processing Page (Pure White Theme) -->
+  <!-- Full-Screen Payment Processing Page (Clean White Theme Background + Amount Display) -->
   <div id="processingScreen" class="fullscreen-process">
     <div class="process-white-card">
       <div id="paymentProcessSpinner" class="spinner"></div>
@@ -1709,7 +1683,7 @@
     </div>
   </div>
 
-  <!-- Vertical Result Popup (Pure White Card Theme) -->
+  <!-- Vertical Result Popup (Sad Emoji on Lose; Celebration Animation on Win) -->
   <div id="resultModal" class="overlay">
     <div id="resultCardBox" class="modal vertical-result-card lose-theme">
       <div class="win-confetti-layer" aria-hidden="true">
@@ -1768,7 +1742,7 @@
     </div>
   </div>
 
-  <!-- Full-Screen Reward Payment Process Page (Pure White Theme) -->
+  <!-- Full-Screen Reward Payment Process Page (Clean White Theme Background + Amount Display + 24-Hour Timer) -->
   <div id="payoutProcessScreen" class="fullscreen-process">
     <div class="process-white-card">
       <div id="payoutProcessSpinner" class="spinner" style="border-top-color:#059669;"></div>
@@ -1793,7 +1767,7 @@
     </div>
   </div>
 
-  <!-- Full-Screen Reward Paid Confirmation Page (Pure White Theme) -->
+  <!-- Full-Screen Reward Paid Confirmation Page -->
   <div id="rewardSuccessScreen" class="fullscreen-receipt">
     <div class="receipt-outer">
       <div id="receiptCaptureCard" class="receipt-card">
@@ -1915,15 +1889,18 @@
       canvas.height = size;
       const ctx = canvas.getContext("2d");
 
-      ctx.fillStyle = "#ffffff";
+      const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+      bgGrad.addColorStop(0, "#0f172a");
+      bgGrad.addColorStop(1, "#1e3a8a");
+      ctx.fillStyle = bgGrad;
       roundRectPath(ctx, 0, 0, size, size, Math.round(size * 0.22));
       ctx.fill();
 
       const goldGrad = ctx.createLinearGradient(0, size * 0.2, 0, size * 0.65);
-      goldGrad.addColorStop(0, "#fbbf24");
+      goldGrad.addColorStop(0, "#fde047");
       goldGrad.addColorStop(1, "#f59e0b");
       ctx.fillStyle = goldGrad;
-      ctx.strokeStyle = "#d97706";
+      ctx.strokeStyle = "#fef9c3";
       ctx.lineWidth = Math.max(2, size * 0.02);
       ctx.lineJoin = "round";
       ctx.beginPath();
@@ -1940,7 +1917,7 @@
 
       ctx.beginPath();
       ctx.arc(size * 0.5, size * 0.77, size * 0.11, 0, Math.PI * 2);
-      ctx.fillStyle = "#4f46e5";
+      ctx.fillStyle = "#38bdf8";
       ctx.fill();
       ctx.lineWidth = Math.max(2, size * 0.022);
       ctx.strokeStyle = "#ffffff";
@@ -1948,7 +1925,7 @@
 
       ctx.beginPath();
       ctx.arc(size * 0.5, size * 0.77, size * 0.04, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#0f172a";
       ctx.fill();
 
       return canvas.toDataURL("image/png");
@@ -1967,6 +1944,7 @@
         start_url: cleanStartUrl,
         scope: "./",
         display: "standalone",
+        display_override: ["standalone", "fullscreen", "minimal-ui"],
         orientation: "portrait",
         theme_color: "#ffffff",
         background_color: "#ffffff",
@@ -2084,7 +2062,7 @@
     }
 
     // ==========================================
-    // RESUME / SESSION STATE PERSISTENCE
+    // RESUME / SESSION STATE PERSISTENCE (RESTORE EXACT SCREEN ON REOPEN / MINIMIZE / ERROR)
     // ==========================================
     const VIEW_STATE_KEY = "rs_active_view_state";
     const DRAFT_STATE_KEY = "rs_form_drafts";
@@ -2461,7 +2439,7 @@
     })();
 
     // ==========================================
-    // APP CONFIGURATION (Google Sheet Web App URL)
+    // APP CONFIGURATION (Google Sheet Web App URL - Supports Hours + Minutes Timer)
     // ==========================================
     const APP_CONFIG = {
       upiId: localStorage.getItem("rs_cached_upi_id") || "",
@@ -2500,14 +2478,14 @@
       return `${hrs}:${mins}:${secs}`;
     }
 
-    // Wheel Segments (Clean White & Light Pastel Slices matching White Theme)
+    // Wheel Segments: ₹500, Try Again, ₹250, ₹5, ₹200, ₹50
     const SEGMENTS = [
-      { label: "₹500", value: 500, color: "#eef2ff", text: "#4338ca" },
-      { label: "Try Again", value: 0, color: "#ffffff", text: "#475569" },
-      { label: "₹250", value: 250, color: "#e0f2fe", text: "#0369a1" },
-      { label: "₹5", value: 5, color: "#ecfdf5", text: "#047857" },
-      { label: "₹200", value: 200, color: "#f3e8ff", text: "#6d28d9" },
-      { label: "₹50", value: 50, color: "#fef3c7", text: "#b45309" }
+      { label: "₹500", value: 500, color: "#4f46e5", text: "#ffffff" },
+      { label: "Try Again", value: 0, color: "#1e293b", text: "#ffffff" },
+      { label: "₹250", value: 250, color: "#0284c7", text: "#ffffff" },
+      { label: "₹5", value: 5, color: "#10b981", text: "#ffffff" },
+      { label: "₹200", value: 200, color: "#7c3aed", text: "#ffffff" },
+      { label: "₹50", value: 50, color: "#d97706", text: "#ffffff" }
     ];
 
     let spinCount = (() => {
@@ -3075,7 +3053,7 @@
         const rect = cardEl.getBoundingClientRect();
         const width = Math.max(330, Math.round(rect.width || 360));
         const height = Math.max(430, Math.round(rect.height || 450));
-        const scale = 3;
+        const scale = 3; // Crisp HD export matching screen UI
 
         const winAmt = `₹${lastReceiptWinAmount || 5}`;
         const winnerName = lastReceiptWinnerName || document.getElementById("receiptName").textContent || "---";
@@ -3088,10 +3066,12 @@
         const ctx = canvas.getContext("2d");
         ctx.scale(scale, scale);
 
+        // Card White Background & Border
         ctx.fillStyle = "#ffffff";
         roundRectPath(ctx, 0, 0, width, height, 26);
         ctx.fill();
 
+        // Top Emerald Bar (matches .receipt-card::before)
         ctx.save();
         roundRectPath(ctx, 0, 0, width, height, 26);
         ctx.clip();
@@ -3102,11 +3082,13 @@
         ctx.fillRect(0, 0, width, 8);
         ctx.restore();
 
+        // Outer subtle card border
         ctx.strokeStyle = "#e2e8f0";
         ctx.lineWidth = 1.2;
         roundRectPath(ctx, 0.6, 0.6, width - 1.2, height - 1.2, 26);
         ctx.stroke();
 
+        // Green Check Circle
         const checkGrad = ctx.createLinearGradient(width / 2 - 30, 30, width / 2 + 30, 90);
         checkGrad.addColorStop(0, "#10b981");
         checkGrad.addColorStop(1, "#059669");
@@ -3121,34 +3103,39 @@
         ctx.textBaseline = "middle";
         ctx.fillText("✓", width / 2, 63);
 
-        ctx.fillStyle = "#ffffff";
+        // Badge: ● UPI REWARD SENT
+        ctx.fillStyle = "#ecfdf5";
         roundRectPath(ctx, width / 2 - 74, 104, 148, 27, 13.5);
         ctx.fill();
         ctx.strokeStyle = "#a7f3d0";
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1;
         ctx.stroke();
 
         ctx.fillStyle = "#059669";
         ctx.font = "700 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.fillText("● UPI REWARD SENT", width / 2, 118);
 
+        // Heading: Congratulations!
         ctx.fillStyle = "#0f172a";
         ctx.font = "800 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.fillText("Congratulations!", width / 2, 155);
 
+        // Winning Amount
         ctx.fillStyle = "#059669";
         ctx.font = "900 44px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.fillText(winAmt, width / 2, 198);
 
+        // Hindi Subtitle (exact same as screen card)
         ctx.fillStyle = "#64748b";
         ctx.font = "500 11.5px 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.fillText("आपकी इनाम राशि आपके यूपीआई खाते में सफलतापूर्वक भेज दी गई है", width / 2, 232);
 
+        // Receipt Details Container
         const boxX = 22;
         const boxY = 254;
         const boxW = width - 44;
         const boxH = height - boxY - 22;
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "#f8fafc";
         roundRectPath(ctx, boxX, boxY, boxW, boxH, 16);
         ctx.fill();
         ctx.strokeStyle = "#e2e8f0";
@@ -3228,6 +3215,7 @@
 
       setButtonLoading(btn, false, "तैयार हो रहा है...", defaultLabel);
 
+      // Native Mobile App Share Sheet (Card Photo + Short Text Message + Link)
       try {
         if (navigator.share && photoFile && navigator.canShare && navigator.canShare({ files: [photoFile] })) {
           await navigator.share({
@@ -3243,6 +3231,7 @@
         }
       }
 
+      // Fallback Native Share Sheet (Text + Link + Auto Image Download if file share unsupported)
       try {
         if (navigator.share) {
           await navigator.share({
@@ -3288,7 +3277,7 @@
         ctx.fillStyle = seg.color;
         ctx.fill();
         ctx.lineWidth = 2;
-        ctx.strokeStyle = "#e2e8f0";
+        ctx.strokeStyle = "#ffffff";
         ctx.stroke();
 
         ctx.save();
