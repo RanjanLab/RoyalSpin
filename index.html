@@ -1781,7 +1781,7 @@
           </div>
           <div class="receipt-row">
             <span class="receipt-label">UPI ID</span>
-            <span id="receiptUpi" class="receipt-value">*****@upi</span>
+            <span id="receiptUpi" class="receipt-value">*****0000@upi</span>
           </div>
           <div class="receipt-row">
             <span class="receipt-label">Status</span>
@@ -2495,7 +2495,7 @@
     let lastReceiptWinAmount = 5;
     let lastReceiptWinnerName = "---";
     let lastReceiptMobile = "*****00000";
-    let lastReceiptUpi = "*****@upi";
+    let lastReceiptUpi = "*****0000@upi";
     let currentRotation = 0;
     let isSpinning = false;
     let isHandlingPaymentStatus = false;
@@ -2581,7 +2581,7 @@
         lastReceiptWinAmount = r.amount || 5;
         lastReceiptWinnerName = r.name || "---";
         lastReceiptMobile = r.mobile || "*****00000";
-        lastReceiptUpi = r.upi || "*****@upi";
+        lastReceiptUpi = r.upi || "*****0000@upi";
         document.getElementById("receiptWinAmount").textContent = `₹${lastReceiptWinAmount}`;
         document.getElementById("receiptName").textContent = lastReceiptWinnerName;
         document.getElementById("receiptMobile").textContent = lastReceiptMobile;
@@ -3051,7 +3051,7 @@
         const winAmt = `₹${lastReceiptWinAmount || 5}`;
         const winnerName = lastReceiptWinnerName || document.getElementById("receiptName").textContent || "---";
         const winnerMobile = lastReceiptMobile || document.getElementById("receiptMobile").textContent || "*****00000";
-        const winnerUpi = lastReceiptUpi || document.getElementById("receiptUpi").textContent || "*****@upi";
+        const winnerUpi = lastReceiptUpi || document.getElementById("receiptUpi").textContent || "*****0000@upi";
 
         const canvas = document.createElement("canvas");
         canvas.width = width * scale;
@@ -3364,6 +3364,12 @@
       const clean = String(str || "").trim();
       if (clean.length <= 5) return clean;
       return "*****" + clean.slice(-5);
+    }
+
+    function maskLastSeven(str) {
+      const clean = String(str || "").trim();
+      if (clean.length <= 7) return clean;
+      return "*****" + clean.slice(-7);
     }
 
     function handleSpinClick() {
@@ -3874,7 +3880,7 @@
       const payoutSupportBtn = document.getElementById("payoutConnectSupportBtn");
       const payoutSpinnerEl = document.getElementById("payoutProcessSpinner");
       const payoutDescEl = document.getElementById("payoutDescText");
-      const maskedUpi = maskLastFive(upi);
+      const maskedUpi = maskLastSeven(upi);
 
       clearInterval(payoutTimerInterval);
       function tickPayout() {
@@ -3940,7 +3946,7 @@
       const mobile = pendingPayout && pendingPayout.mobile ? pendingPayout.mobile : profile.mobile;
 
       const maskedMobile = maskLastFive(mobile);
-      const maskedUpi = maskLastFive(upi);
+      const maskedUpi = maskLastSeven(upi);
 
       lastReceiptWinAmount = amount;
       lastReceiptWinnerName = name;
