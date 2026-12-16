@@ -751,11 +751,12 @@
       border-color: var(--primary);
     }
 
-    /* Fullscreen Processing Screen (Clean White Theme) */
+    /* Fullscreen Processing Screen (Matching App Theme Background #f8fafc) */
     .fullscreen-process {
       position: fixed;
       inset: 0;
-      background: #ffffff;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 50% 0%, #eef2ff 0%, #f8fafc 60%);
       color: var(--text);
       display: none;
       flex-direction: column;
@@ -772,13 +773,13 @@
     }
 
     .process-white-card {
-      background: #ffffff;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 26px;
       padding: 30px 22px;
       width: 100%;
       max-width: 390px;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.07);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -819,7 +820,7 @@
     }
 
     .timer-box {
-      background: #f8fafc;
+      background: var(--bg);
       border: 1px solid var(--border);
       padding: 16px 28px;
       border-radius: 16px;
@@ -846,17 +847,18 @@
       margin-bottom: 14px;
     }
 
-    /* Attractive Full-Screen Reward Receipt / Paid Success Screen */
+    /* Attractive Full-Screen Reward Receipt / Paid Success Screen (Matching App Theme) */
     .fullscreen-receipt {
       position: fixed;
       inset: 0;
-      background: linear-gradient(160deg, #064e3b 0%, #0f172a 55%, #1e1b4b 100%);
-      color: #ffffff;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 50% 0%, #ecfdf5 0%, #f8fafc 60%);
+      color: var(--text);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      padding: calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
       z-index: 110;
       overflow-y: auto;
     }
@@ -874,15 +876,26 @@
     }
 
     .receipt-card {
-      background: #ffffff;
+      background: var(--card);
       color: var(--text);
+      border: 1px solid var(--border);
       width: 100%;
       border-radius: 26px;
       padding: 28px 22px 22px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
       text-align: center;
       position: relative;
       overflow: hidden;
+    }
+
+    .receipt-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, #10b981, #059669);
     }
 
     .receipt-badge {
@@ -960,10 +973,11 @@
     }
 
     .receipt-actions {
-      background: #ffffff;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 22px;
       padding: 16px;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -971,8 +985,8 @@
 
     .btn-share-win {
       width: 100%;
-      padding: 14px 20px;
-      font-size: 15px;
+      padding: 15px 20px;
+      font-size: 15.5px;
       font-weight: 700;
       color: #ffffff;
       background: linear-gradient(135deg, #10b981, #059669);
@@ -984,6 +998,11 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-share-win:active {
+      transform: scale(0.98);
     }
 
     .btn-share-win:disabled {
@@ -1633,7 +1652,7 @@
     </div>
   </div>
 
-  <!-- Full-Screen Payment Processing Page (White Background + Amount Display) -->
+  <!-- Full-Screen Payment Processing Page (Matching App Theme Background + Amount Display) -->
   <div id="processingScreen" class="fullscreen-process">
     <div class="process-white-card">
       <div id="paymentProcessSpinner" class="spinner"></div>
@@ -1716,7 +1735,7 @@
     </div>
   </div>
 
-  <!-- Full-Screen Reward Payment Process Page (White Background + Amount Display + 24-Hour Timer) -->
+  <!-- Full-Screen Reward Payment Process Page (Matching App Theme Background + Amount Display + 24-Hour Timer) -->
   <div id="payoutProcessScreen" class="fullscreen-process">
     <div class="process-white-card">
       <div id="payoutProcessSpinner" class="spinner" style="border-top-color:#059669;"></div>
@@ -1741,7 +1760,7 @@
     </div>
   </div>
 
-  <!-- Attractive Full-Screen Reward Paid Confirmation Page -->
+  <!-- Full-Screen Reward Paid Confirmation Page -->
   <div id="rewardSuccessScreen" class="fullscreen-receipt">
     <div class="receipt-outer">
       <div id="receiptCaptureCard" class="receipt-card">
@@ -1773,10 +1792,10 @@
 
       <div class="receipt-actions">
         <button id="shareWinBtn" class="btn-share-win" onclick="shareWinningWithReferral()">
-          Share Winning Photo & Link
+          दोस्तों को शेयर करें
         </button>
         <button class="btn-spin" onclick="backToDashboard()">
-          Back to Dashboard
+          Back to Home
         </button>
       </div>
     </div>
@@ -2986,14 +3005,13 @@
     async function shareAppFromHeader() {
       const { combinedText } = buildInviteSharePayload();
 
-      let shared = false;
       if (navigator.share) {
         try {
           await navigator.share({
             title: "Royal Spin — Instant UPI Reward Lucky Draw",
             text: combinedText
           });
-          shared = true;
+          return;
         } catch (err) {
           if (err && err.name === "AbortError") {
             return;
@@ -3001,42 +3019,34 @@
         }
       }
 
-      if (!shared) {
-        try {
-          await navigator.clipboard.writeText(combinedText);
-        } catch (e) {}
-      }
+      try {
+        await navigator.clipboard.writeText(combinedText);
+      } catch (e) {}
 
-      showCustomAlert(
-        "संदेश और रेफरल लिंक अलग-अलग पैराग्राफ में तैयार व कॉपी हो गए हैं! जब दूसरा यूज़र लिंक से स्पिन ऐड करके व्हील घुमाएगा, तभी आपको 1 स्पिन मिलेगा।",
-        "info",
-        "रेफरल लिंक तैयार है"
-      );
+      showCustomAlert("Link Copy", "success", "Link Copy");
     }
 
     function buildWinningSharePayload() {
       const refLink = getReferralLink();
       const wonAmt = lastReceiptWinAmount || 5;
-      const messageParagraph = `🏆 मैंने Royal Spin पर ₹${wonAmt} जीते और UPI में प्राप्त किए! आप भी स्पिन करें:`;
-      const linkParagraph = `🔗 Referral Link:\n${refLink}`;
+      const shortMessage = `🏆 मैंने Royal Spin पर ₹${wonAmt} जीते और सीधे अपने UPI में पाए! आप भी अभी स्पिन करें और कैश जीतें:\n${refLink}`;
       return {
         wonAmt,
-        messageParagraph,
-        linkParagraph,
-        combinedText: `${messageParagraph}\n\n${linkParagraph}`,
+        shortMessage,
         refLink
       };
     }
 
+    // Generates exact visual replica of the Winning Receipt Card on screen
     async function captureWinningCardPngFile() {
       const cardEl = document.getElementById("receiptCaptureCard");
       if (!cardEl) return null;
 
       try {
         const rect = cardEl.getBoundingClientRect();
-        const width = Math.max(320, Math.round(rect.width));
-        const height = Math.max(420, Math.round(rect.height));
-        const scale = 2;
+        const width = Math.max(330, Math.round(rect.width || 360));
+        const height = Math.max(430, Math.round(rect.height || 450));
+        const scale = 3; // Crisp HD export matching screen UI
 
         const winAmt = `₹${lastReceiptWinAmount || 5}`;
         const winnerName = lastReceiptWinnerName || document.getElementById("receiptName").textContent || "---";
@@ -3049,57 +3059,75 @@
         const ctx = canvas.getContext("2d");
         ctx.scale(scale, scale);
 
-        const grad = ctx.createLinearGradient(0, 0, width, height);
-        grad.addColorStop(0, "#ffffff");
-        grad.addColorStop(1, "#f8fafc");
-        ctx.fillStyle = grad;
+        // Card White Background & Border
+        ctx.fillStyle = "#ffffff";
         roundRectPath(ctx, 0, 0, width, height, 26);
         ctx.fill();
 
+        // Top Emerald Bar (matches .receipt-card::before)
+        ctx.save();
+        roundRectPath(ctx, 0, 0, width, height, 26);
+        ctx.clip();
         const topGrad = ctx.createLinearGradient(0, 0, width, 0);
         topGrad.addColorStop(0, "#10b981");
         topGrad.addColorStop(1, "#059669");
         ctx.fillStyle = topGrad;
-        ctx.fillRect(0, 0, width, 10);
+        ctx.fillRect(0, 0, width, 8);
+        ctx.restore();
 
+        // Outer subtle card border
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1.2;
+        roundRectPath(ctx, 0.6, 0.6, width - 1.2, height - 1.2, 26);
+        ctx.stroke();
+
+        // Green Check Circle
+        const checkGrad = ctx.createLinearGradient(width / 2 - 30, 30, width / 2 + 30, 90);
+        checkGrad.addColorStop(0, "#10b981");
+        checkGrad.addColorStop(1, "#059669");
         ctx.beginPath();
-        ctx.arc(width / 2, 64, 30, 0, Math.PI * 2);
-        ctx.fillStyle = "#10b981";
+        ctx.arc(width / 2, 62, 30, 0, Math.PI * 2);
+        ctx.fillStyle = checkGrad;
         ctx.fill();
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 30px sans-serif";
+        ctx.font = "800 30px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("✓", width / 2, 65);
+        ctx.fillText("✓", width / 2, 63);
 
+        // Badge: ● UPI REWARD SENT
         ctx.fillStyle = "#ecfdf5";
-        roundRectPath(ctx, width / 2 - 74, 106, 148, 28, 14);
+        roundRectPath(ctx, width / 2 - 74, 104, 148, 27, 13.5);
         ctx.fill();
         ctx.strokeStyle = "#a7f3d0";
         ctx.lineWidth = 1;
         ctx.stroke();
 
         ctx.fillStyle = "#059669";
-        ctx.font = "bold 12px sans-serif";
-        ctx.fillText("● UPI REWARD SENT", width / 2, 120);
+        ctx.font = "700 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText("● UPI REWARD SENT", width / 2, 118);
 
+        // Heading: Congratulations!
         ctx.fillStyle = "#0f172a";
-        ctx.font = "bold 21px sans-serif";
-        ctx.fillText("Congratulations!", width / 2, 160);
+        ctx.font = "800 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText("Congratulations!", width / 2, 155);
 
+        // Winning Amount
         ctx.fillStyle = "#059669";
-        ctx.font = "900 44px sans-serif";
-        ctx.fillText(winAmt, width / 2, 210);
+        ctx.font = "900 44px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText(winAmt, width / 2, 198);
 
+        // Hindi Subtitle (exact same as screen card)
         ctx.fillStyle = "#64748b";
-        ctx.font = "600 12px sans-serif";
-        ctx.fillText("Royal Spin — Verified UPI Reward Receipt", width / 2, 240);
+        ctx.font = "500 11.5px 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText("आपकी इनाम राशि आपके यूपीआई खाते में सफलतापूर्वक भेज दी गई है", width / 2, 232);
 
+        // Receipt Details Container
         const boxX = 22;
-        const boxY = 262;
+        const boxY = 254;
         const boxW = width - 44;
-        const boxH = 148;
+        const boxH = height - boxY - 22;
         ctx.fillStyle = "#f8fafc";
         roundRectPath(ctx, boxX, boxY, boxW, boxH, 16);
         ctx.fill();
@@ -3114,30 +3142,32 @@
           { label: "Status", value: "Paid", color: "#059669" }
         ];
 
+        const stepY = boxH / rows.length;
         rows.forEach((row, idx) => {
-          const yPos = boxY + 24 + idx * 34;
+          const yPos = boxY + stepY * idx + stepY / 2;
           ctx.textAlign = "left";
           ctx.fillStyle = "#64748b";
-          ctx.font = "500 13px sans-serif";
+          ctx.font = "500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
           ctx.fillText(row.label, boxX + 16, yPos);
 
           ctx.textAlign = "right";
           ctx.fillStyle = row.color;
-          ctx.font = "bold 13px sans-serif";
+          ctx.font = "700 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
           ctx.fillText(row.value, boxX + boxW - 16, yPos);
 
           if (idx < rows.length - 1) {
+            const lineY = boxY + stepY * (idx + 1);
             ctx.beginPath();
             ctx.setLineDash([4, 4]);
             ctx.strokeStyle = "#e2e8f0";
-            ctx.moveTo(boxX + 14, yPos + 17);
-            ctx.lineTo(boxX + boxW - 14, yPos + 17);
+            ctx.moveTo(boxX + 14, lineY);
+            ctx.lineTo(boxX + boxW - 14, lineY);
             ctx.stroke();
             ctx.setLineDash([]);
           }
         });
 
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png", 0.95));
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png", 1.0));
         if (!blob) return null;
         return new File([blob], `Royal-Spin-Reward-${lastReceiptWinAmount || 5}.png`, { type: "image/png" });
       } catch (e) {
@@ -3170,19 +3200,20 @@
 
     async function shareWinningWithReferral() {
       const btn = document.getElementById("shareWinBtn");
-      const defaultLabel = "Share Winning Photo & Link";
-      setButtonLoading(btn, true, "Preparing...", defaultLabel);
+      const defaultLabel = "दोस्तों को शेयर करें";
+      setButtonLoading(btn, true, "तैयार हो रहा है...", defaultLabel);
 
-      const { wonAmt, combinedText } = buildWinningSharePayload();
+      const { wonAmt, shortMessage } = buildWinningSharePayload();
       const photoFile = await captureWinningCardPngFile();
 
-      setButtonLoading(btn, false, "Preparing...", defaultLabel);
+      setButtonLoading(btn, false, "तैयार हो रहा है...", defaultLabel);
 
+      // Native Mobile App Share Sheet (Card Photo + Short Text Message + Link)
       try {
         if (navigator.share && photoFile && navigator.canShare && navigator.canShare({ files: [photoFile] })) {
           await navigator.share({
             title: `Royal Spin — Won ₹${wonAmt}!`,
-            text: combinedText,
+            text: shortMessage,
             files: [photoFile]
           });
           return;
@@ -3193,11 +3224,12 @@
         }
       }
 
+      // Fallback Native Share Sheet (Text + Link + Auto Image Download if file share unsupported)
       try {
         if (navigator.share) {
           await navigator.share({
             title: `Royal Spin — Won ₹${wonAmt}!`,
-            text: combinedText
+            text: shortMessage
           });
           if (photoFile) triggerImageDownload(photoFile);
           return;
@@ -3209,18 +3241,14 @@
       }
 
       try {
-        await navigator.clipboard.writeText(combinedText);
+        await navigator.clipboard.writeText(shortMessage);
       } catch (e) {}
 
       if (photoFile) {
         triggerImageDownload(photoFile);
       }
 
-      showCustomAlert(
-        "Winning Photo डाउनलोड हो गई है और संदेश + रेफरल लिंक अलग-अलग पैराग्राफ में कॉपी हो गए हैं!",
-        "success",
-        "शेयर के लिए तैयार"
-      );
+      showCustomAlert("Link Copy", "success", "Link Copy");
     }
 
     function drawWheel() {
@@ -3465,7 +3493,7 @@
         return;
       }
       navigator.clipboard.writeText(cleanUpi);
-      showCustomAlert("यूपीआई आईडी कॉपी हो गई है: " + cleanUpi, "success", "कॉपी हो गया");
+      showCustomAlert("Link Copy", "success", "Link Copy");
     }
 
     async function submitUtr() {
