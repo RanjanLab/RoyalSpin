@@ -14,7 +14,7 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #f8fafc;
+      --bg: #ffffff;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
@@ -36,7 +36,7 @@
     }
 
     body {
-      background-color: var(--bg);
+      background-color: #ffffff;
       color: var(--text);
       min-height: 100dvh;
       display: flex;
@@ -236,6 +236,7 @@
       justify-content: flex-start;
       gap: 16px;
       padding: 18px 16px calc(36px + env(safe-area-inset-bottom));
+      background-color: #ffffff;
     }
 
     /* Clean Single Dashboard Card (Only Wheel & Button) */
@@ -500,7 +501,7 @@
     .fullscreen-page {
       position: fixed;
       inset: 0;
-      background: var(--bg);
+      background: #ffffff;
       display: none;
       flex-direction: column;
       align-items: center;
@@ -757,11 +758,11 @@
       border-color: var(--primary);
     }
 
-    /* Fullscreen Processing Screen (Matching App Theme Background) */
+    /* Fullscreen Processing Screen (Clean White Theme Background so Mobile Nav Buttons Stay Clear) */
     .fullscreen-process {
       position: fixed;
       inset: 0;
-      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+      background: #ffffff;
       color: var(--text);
       display: none;
       flex-direction: column;
@@ -774,7 +775,7 @@
     }
 
     #payoutProcessScreen.fullscreen-process {
-      background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 45%, #f1f5f9 100%);
+      background: #ffffff;
     }
 
     .fullscreen-process.active {
@@ -829,7 +830,7 @@
     }
 
     .timer-box {
-      background: var(--bg);
+      background: #f8fafc;
       border: 1px solid var(--border);
       padding: 16px 28px;
       border-radius: 16px;
@@ -856,11 +857,11 @@
       margin-bottom: 14px;
     }
 
-    /* Attractive Full-Screen Reward Receipt / Paid Success Screen (Matching App Theme) */
+    /* Attractive Full-Screen Reward Receipt / Paid Success Screen (Clean White Theme Background) */
     .fullscreen-receipt {
       position: fixed;
       inset: 0;
-      background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 45%, #f1f5f9 100%);
+      background: #ffffff;
       color: var(--text);
       display: none;
       flex-direction: column;
@@ -1660,7 +1661,7 @@
     </div>
   </div>
 
-  <!-- Full-Screen Payment Processing Page (Matching App Theme Background + Amount Display) -->
+  <!-- Full-Screen Payment Processing Page (Clean White Theme Background + Amount Display) -->
   <div id="processingScreen" class="fullscreen-process">
     <div class="process-white-card">
       <div id="paymentProcessSpinner" class="spinner"></div>
@@ -1743,7 +1744,7 @@
     </div>
   </div>
 
-  <!-- Full-Screen Reward Payment Process Page (Matching App Theme Background + Amount Display + 24-Hour Timer) -->
+  <!-- Full-Screen Reward Payment Process Page (Clean White Theme Background + Amount Display + 24-Hour Timer) -->
   <div id="payoutProcessScreen" class="fullscreen-process">
     <div class="process-white-card">
       <div id="payoutProcessSpinner" class="spinner" style="border-top-color:#059669;"></div>
