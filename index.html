@@ -321,6 +321,36 @@
       cursor: not-allowed;
     }
 
+    /* WhatsApp Support Action Button (Shown After Timer Expires) */
+    .btn-support-wa {
+      width: 100%;
+      max-width: 340px;
+      margin-top: 20px;
+      padding: 15px 24px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(37, 211, 102, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      animation: popScale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-support-wa.visible {
+      display: inline-flex;
+    }
+
+    .btn-support-wa:active {
+      transform: scale(0.98);
+    }
+
     /* Inline Button Spinner */
     .btn-spinner {
       width: 16px;
@@ -1409,7 +1439,7 @@
 
   <!-- Full-Screen Payment Processing Page -->
   <div id="processingScreen" class="fullscreen-process">
-    <div class="spinner"></div>
+    <div id="paymentProcessSpinner" class="spinner"></div>
     <span class="utr-badge">UTR: <span id="activeUtrText">---</span></span>
     <h2 style="font-size:24px; font-weight:800;">Payment Verification</h2>
     <p id="processingDescText" style="max-width:420px; color:#94a3b8; font-size:14px; margin-top:8px; line-height:1.6;">
@@ -1422,6 +1452,10 @@
       </div>
       <div id="countdownTimer" class="timer-digits">12:00:00</div>
     </div>
+
+    <button type="button" id="paymentConnectSupportBtn" class="btn-support-wa" onclick="connectPaymentSupportWhatsApp()">
+      Connect Support
+    </button>
   </div>
 
   <!-- Result Popup (Shows "Get Reward" when user wins, "Continue" when Try Again) -->
@@ -1468,16 +1502,27 @@
     </div>
   </div>
 
-  <!-- Full-Screen Reward Payment Process Page (Live Syncs with Google Sheet Rewards Tab) -->
+  <!-- Full-Screen Reward Payment Process Page (24-Hour Default Timer + Connect Support on Expiry) -->
   <div id="payoutProcessScreen" class="fullscreen-process">
-    <div class="spinner" style="border-top-color:#10b981;"></div>
+    <div id="payoutProcessSpinner" class="spinner" style="border-top-color:#10b981;"></div>
     <span class="utr-badge" style="background:rgba(16,185,129,0.18); color:#6ee7b7;">
       Reward Amount: <span id="payoutAmountBadge">₹5</span>
     </span>
     <h2 style="font-size:24px; font-weight:800;">Reward Payout Processing</h2>
-    <p style="max-width:420px; color:#94a3b8; font-size:14px; margin-top:8px;">
+    <p id="payoutDescText" style="max-width:420px; color:#94a3b8; font-size:14px; margin-top:8px; line-height:1.6;">
       आपकी जीती हुई राशि <strong id="payoutUpiPreview" style="color:#ffffff;">---</strong> पर भेजी जा रही है। कृपया भुगतान पूरा होने तक प्रतीक्षा करें।
     </p>
+
+    <div class="timer-box">
+      <div style="font-size:11px; letter-spacing:0.5px; color:#94a3b8; margin-bottom:4px;">
+        PAYOUT TIME LEFT
+      </div>
+      <div id="payoutCountdownTimer" class="timer-digits" style="color:#34d399;">24:00:00</div>
+    </div>
+
+    <button type="button" id="payoutConnectSupportBtn" class="btn-support-wa" onclick="connectPayoutSupportWhatsApp()">
+      Connect Support
+    </button>
   </div>
 
   <!-- Attractive Full-Screen Reward Paid Confirmation Page -->
@@ -1532,6 +1577,50 @@
   </div>
 
   <script>
+    // ==========================================
+    // WHATSAPP SUPPORT CONFIGURATION
+    // ==========================================
+    const SUPPORT_WHATSAPP_NUMBER = "918873903209"; // +918873903209
+    const PAYOUT_VERIFICATION_HOURS = 24;
+
+    function openSupportWhatsApp(messageText) {
+      const encodedMsg = encodeURIComponent(messageText);
+      const waUrl = `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodedMsg}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
+
+    function connectPaymentSupportWhatsApp() {
+      const utr = String(activePendingUtr || localStorage.getItem("rs_pending_utr") || "").trim() || "---";
+      const qty = Math.max(1, parseInt(localStorage.getItem("rs_pending_qty") || String(selectedSpinQty), 10) || 1);
+      const amount = Math.max(1, parseInt(localStorage.getItem("rs_pending_amount") || String(getSelectedTotalAmount()), 10) || getSelectedTotalAmount());
+
+      const msg =
+        `Hello Royal Spin Support,\n` +
+        `मेरा Spin Add पेमेंट वेरिफिकेशन टाइमर पूरा हो गया है लेकिन अभी तक अप्रूवल नहीं मिला है। कृपया मेरी पेमेंट अप्रूव करें:\n\n` +
+        `• Amount: ₹${amount}\n` +
+        `• Spin Chance Quantity: ${qty}\n` +
+        `• UTR Number: ${utr}`;
+
+      openSupportWhatsApp(msg);
+    }
+
+    function connectPayoutSupportWhatsApp() {
+      const pendingPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null") || {};
+      const profile = getUserProfile() || {};
+      const winnerName = String(pendingPayout.name || profile.name || "---").trim();
+      const winnerMobile = String(pendingPayout.mobile || profile.mobile || "---").trim();
+      const winAmount = Math.max(1, parseInt(pendingPayout.amount || activePayoutAmount || currentWinAmount || 5, 10) || 5);
+
+      const msg =
+        `Hello Royal Spin Support,\n` +
+        `मेरा Winning Reward Payout का 24 घंटे का टाइमर पूरा हो गया है लेकिन अभी तक भुगतान प्राप्त नहीं हुआ है। कृपया मेरा रिवॉर्ड पेमेंट क्लियर करें:\n\n` +
+        `• Name: ${winnerName}\n` +
+        `• Mobile Number: ${winnerMobile}\n` +
+        `• Winning Amount: ₹${winAmount}`;
+
+      openSupportWhatsApp(msg);
+    }
+
     // ==========================================
     // PWA APP INSTALL & SMOOTH COMPACT TOP POP-UP (ROYAL SPIN)
     // ==========================================
@@ -2055,7 +2144,7 @@
         } catch (e) {}
         return { 500: 0, 250: 0, 200: 0, 50: 0, 5: 2, 0: 98 };
       })(),
-      googleScriptUrl: "https://script.google.com/macros/s/AKfycbw-cCNAO61FxsMhqeKadt3RNWfxHXDdN-lUuVPyrDmygOsiBmpTFw1cum6DZzFWlBTp/exec"
+      googleScriptUrl: "https://script.google.com/macros/s/AKfycbx2Z_qO7q921503hyUm549imOX6_smtwZ6YzSxm9rIElKgsF8Ke-t8QuZ-TCX2rkKBZcQ/exec"
     };
 
     // Wheel Segments: ₹500, Try Again, ₹250, ₹5, ₹200, ₹50
@@ -2089,6 +2178,7 @@
     let isHandlingPaymentStatus = false;
     let timerInterval = null;
     let pollInterval = null;
+    let payoutTimerInterval = null;
     let payoutPollInterval = null;
     let referralPollInterval = null;
     let activePendingUtr = null;
@@ -2133,15 +2223,16 @@
       const pendingPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null");
       const unclaimedWin = parseInt(localStorage.getItem("rs_unclaimed_win") || "0", 10);
 
-      // Highest priority: Active backend verifications
-      if (pendingUtr && pendingEnd > Date.now()) {
+      // Highest priority: Active backend verifications (including expired timers waiting for support)
+      if (pendingUtr && pendingEnd > 0) {
         startProcessingScreen(pendingUtr, pendingEnd);
         return;
       }
 
       if (pendingPayout && pendingPayout.amount > 0) {
         currentWinAmount = pendingPayout.amount;
-        startPayoutProcessScreen(pendingPayout.upi, pendingPayout.amount);
+        const payoutEnd = parseInt(pendingPayout.endTime || "0", 10) || (Date.now() + PAYOUT_VERIFICATION_HOURS * 60 * 60 * 1000);
+        startPayoutProcessScreen(pendingPayout.upi, pendingPayout.amount, payoutEnd);
         return;
       }
 
@@ -2199,7 +2290,7 @@
         // 3. Resume / re-verify pending UTR payment screen if active
         const pendingUtr = localStorage.getItem("rs_pending_utr");
         const pendingEnd = parseInt(localStorage.getItem("rs_pending_end") || "0", 10);
-        if (pendingUtr && pendingEnd > Date.now()) {
+        if (pendingUtr && pendingEnd > 0) {
           startProcessingScreen(pendingUtr, pendingEnd);
         }
 
@@ -2207,7 +2298,8 @@
         const pendingPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null");
         if (pendingPayout && pendingPayout.amount > 0) {
           currentWinAmount = pendingPayout.amount;
-          startPayoutProcessScreen(pendingPayout.upi, pendingPayout.amount);
+          const payoutEnd = parseInt(pendingPayout.endTime || "0", 10) || (Date.now() + PAYOUT_VERIFICATION_HOURS * 60 * 60 * 1000);
+          startPayoutProcessScreen(pendingPayout.upi, pendingPayout.amount, payoutEnd);
         }
       } catch (e) {
       } finally {
@@ -3154,14 +3246,23 @@
       document.getElementById("processingDescText").innerHTML = `आपके ₹${pendingAmount} भुगतान का सत्यापन किया जा रहा है। कृपया प्रतीक्षा करें—सत्यापन पूरा होते ही यह स्क्रीन स्वतः बंद हो जाएगी और आपके खाते में <strong>${pendingQty} स्पिन</strong> जुड़ जाएगा।`;
       document.getElementById("processingScreen").classList.add("active");
 
+      const supportBtn = document.getElementById("paymentConnectSupportBtn");
+      const spinnerEl = document.getElementById("paymentProcessSpinner");
+
       clearInterval(timerInterval);
       function tick() {
         const diff = endTime - Date.now();
         if (diff <= 0) {
           clearInterval(timerInterval);
+          timerInterval = null;
           document.getElementById("countdownTimer").textContent = "00:00:00";
+          if (spinnerEl) spinnerEl.style.display = "none";
+          if (supportBtn) supportBtn.classList.add("visible");
+          document.getElementById("processingDescText").innerHTML = `सत्यापन समय समाप्त हो गया है और अभी तक अप्रूवल नहीं मिला है। सहायता के लिए नीचे <strong>Connect Support</strong> पर क्लिक करें।`;
           return;
         }
+        if (spinnerEl) spinnerEl.style.display = "block";
+        if (supportBtn) supportBtn.classList.remove("visible");
         const hrs = String(Math.floor(diff / 3600000)).padStart(2, "0");
         const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
         const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
@@ -3217,6 +3318,11 @@
       localStorage.removeItem("rs_pending_amount");
       saveActiveViewState("dashboard");
 
+      const supportBtn = document.getElementById("paymentConnectSupportBtn");
+      const spinnerEl = document.getElementById("paymentProcessSpinner");
+      if (supportBtn) supportBtn.classList.remove("visible");
+      if (spinnerEl) spinnerEl.style.display = "block";
+
       document.getElementById("processingScreen").classList.remove("active");
       document.getElementById("paymentPage").classList.remove("active");
       document.getElementById("spinQuantityPage").classList.remove("active");
@@ -3260,6 +3366,11 @@
       localStorage.removeItem("rs_pending_qty");
       localStorage.removeItem("rs_pending_amount");
       saveActiveViewState("spin_quantity", { selectedQty: 1 });
+
+      const supportBtn = document.getElementById("paymentConnectSupportBtn");
+      const spinnerEl = document.getElementById("paymentProcessSpinner");
+      if (supportBtn) supportBtn.classList.remove("visible");
+      if (spinnerEl) spinnerEl.style.display = "block";
 
       document.getElementById("processingScreen").classList.remove("active");
       document.getElementById("paymentPage").classList.remove("active");
@@ -3348,11 +3459,13 @@
       localStorage.setItem("rs_user_profile", JSON.stringify(profile));
       saveWinnerUpi(upi);
 
+      const payoutEndTime = Date.now() + PAYOUT_VERIFICATION_HOURS * 60 * 60 * 1000;
       const payoutData = {
         amount: currentWinAmount,
         upi: upi,
         name: name,
-        mobile: mobile
+        mobile: mobile,
+        endTime: payoutEndTime
       };
 
       localStorage.removeItem("rs_unclaimed_win");
@@ -3390,16 +3503,58 @@
       document.getElementById("winnerMobileInput").value = "";
       document.getElementById("winnerUpiInput").value = "";
       document.getElementById("rewardClaimPage").classList.remove("active");
-      startPayoutProcessScreen(upi, currentWinAmount);
+      startPayoutProcessScreen(upi, currentWinAmount, payoutEndTime);
     }
 
-    function startPayoutProcessScreen(upi, amount) {
+    function startPayoutProcessScreen(upi, amount, endTimeParam = 0) {
       activePayoutUpi = upi;
       activePayoutAmount = amount;
+
+      const storedPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null") || {};
+      let payoutEndTime = parseInt(endTimeParam || storedPayout.endTime || "0", 10);
+      if (!payoutEndTime || payoutEndTime <= 0) {
+        payoutEndTime = Date.now() + PAYOUT_VERIFICATION_HOURS * 60 * 60 * 1000;
+        storedPayout.amount = amount;
+        storedPayout.upi = upi;
+        storedPayout.endTime = payoutEndTime;
+        localStorage.setItem("rs_pending_payout", JSON.stringify(storedPayout));
+      }
+
       saveActiveViewState("payout_processing", { winAmount: amount });
       document.getElementById("payoutAmountBadge").textContent = `₹${amount}`;
-      document.getElementById("payoutUpiPreview").textContent = maskLastFive(upi);
       document.getElementById("payoutProcessScreen").classList.add("active");
+
+      const payoutSupportBtn = document.getElementById("payoutConnectSupportBtn");
+      const payoutSpinnerEl = document.getElementById("payoutProcessSpinner");
+      const payoutDescEl = document.getElementById("payoutDescText");
+      const maskedUpi = maskLastFive(upi);
+
+      clearInterval(payoutTimerInterval);
+      function tickPayout() {
+        const diff = payoutEndTime - Date.now();
+        if (diff <= 0) {
+          clearInterval(payoutTimerInterval);
+          payoutTimerInterval = null;
+          document.getElementById("payoutCountdownTimer").textContent = "00:00:00";
+          if (payoutSpinnerEl) payoutSpinnerEl.style.display = "none";
+          if (payoutSupportBtn) payoutSupportBtn.classList.add("visible");
+          if (payoutDescEl) {
+            payoutDescEl.innerHTML = `24 घंटे का भुगतान समय समाप्त हो गया है और अभी तक पेमेंट पूरा नहीं हुआ है। सहायता के लिए नीचे <strong>Connect Support</strong> पर क्लिक करें।`;
+          }
+          return;
+        }
+        if (payoutSpinnerEl) payoutSpinnerEl.style.display = "block";
+        if (payoutSupportBtn) payoutSupportBtn.classList.remove("visible");
+        if (payoutDescEl) {
+          payoutDescEl.innerHTML = `आपकी जीती हुई राशि <strong id="payoutUpiPreview" style="color:#ffffff;">${escapeHtml(maskedUpi)}</strong> पर भेजी जा रही है। कृपया भुगतान पूरा होने तक प्रतीक्षा करें।`;
+        }
+        const hrs = String(Math.floor(diff / 3600000)).padStart(2, "0");
+        const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+        const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+        document.getElementById("payoutCountdownTimer").textContent = `${hrs}:${mins}:${secs}`;
+      }
+      tickPayout();
+      payoutTimerInterval = setInterval(tickPayout, 1000);
 
       clearInterval(payoutPollInterval);
       const profile = getUserProfile() || {};
@@ -3407,7 +3562,7 @@
         try {
           const data = await callSheetApi({
             action: "payout_status",
-            mobile: profile.mobile || "",
+            mobile: storedPayout.mobile || profile.mobile || "",
             upi: upi
           });
           if (data && data.status && (data.status.toLowerCase() === "paid" || data.status.toLowerCase() === "approved")) {
@@ -3420,10 +3575,17 @@
     }
 
     function completeRewardPayout() {
+      clearInterval(payoutTimerInterval);
       clearInterval(payoutPollInterval);
+      payoutTimerInterval = null;
       payoutPollInterval = null;
       activePayoutUpi = null;
       activePayoutAmount = 0;
+
+      const payoutSupportBtn = document.getElementById("payoutConnectSupportBtn");
+      const payoutSpinnerEl = document.getElementById("payoutProcessSpinner");
+      if (payoutSupportBtn) payoutSupportBtn.classList.remove("visible");
+      if (payoutSpinnerEl) payoutSpinnerEl.style.display = "block";
 
       const pendingPayout = JSON.parse(localStorage.getItem("rs_pending_payout") || "null");
       const profile = getUserProfile() || { name: "", mobile: "0000000000" };
